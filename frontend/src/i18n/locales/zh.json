@@ -11,7 +11,8 @@
   "tabs": {
     "dashboard": "仪表板",
     "ledgers": "账本",
-    "transactions": "交易"
+    "transactions": "交易",
+    "comparison": "账户对比"
   },
   "errors": {
     "failedToLoad": "加载仪表板数据失败",
@@ -33,7 +34,9 @@
     "from": "从",
     "to": "到",
     "exportData": "导出数据",
-    "exporting": "导出中"
+    "exporting": "导出中",
+    "pdfReport": "PDF 报告",
+    "shareableImage": "可分享图片"
   },
   "ledgers": {
     "title": "账本",
@@ -99,7 +102,15 @@
       "averageFee": "平均费用（stroops）",
       "successRate": "成功率（%）",
       "ariaLabel": "显示{{metric}}的网络比较图表"
-    }
+    },
+    "forecast": "预测",
+    "historical": "历史",
+    "expectedForecast": "预期（预测）",
+    "ariaGroupLabel": "包含 {{count}} 个时间段的交易量图表",
+    "barAriaLabel": "{{time}}：{{count}} 笔交易，成功率 {{successRate}}%",
+    "failed": "失败",
+    "successRateOverTime": "成功率随时间变化",
+    "successful": "成功"
   },
   "freshness": {
     "justNow": "刚刚",
@@ -110,5 +121,64 @@
     "daysAgo": "{{count}}天前",
     "daysAgo_plural": "{{count}}天前",
     "lastUpdated": "最后更新"
+  },
+  "networkStatus": {
+    "api": "API",
+    "indexer": "索引器",
+    "dataSource": "数据源",
+    "healthy": "健康",
+    "unhealthy": "异常",
+    "stalled": "停滞",
+    "active": "活跃"
+  },
+  "breadcrumbs": {
+    "home": "首页",
+    "dashboard": "仪表盘",
+    "ledgers": "账本",
+    "transactions": "交易",
+    "filtered": "已筛选范围",
+    "comparison": "账户对比"
+  },
+  "layout": {
+    "customize": "自定义布局",
+    "done": "完成",
+    "hidePanel": "隐藏面板",
+    "moveDown": "下移",
+    "moveUp": "上移",
+    "panels": "仪表盘面板",
+    "resetLayout": "重置布局",
+    "showPanel": "显示面板"
+  },
+  "widgets": {
+    "active": "活跃",
+    "byActivity24h": "按24小时活跃度",
+    "byVolume24h": "按24小时交易量",
+    "inactive": "不活跃",
+    "noData": "暂无可用数据。",
+    "topAccounts": "热门账户",
+    "topAssets": "热门资产",
+    "trades": "笔交易",
+    "txCount24h": "24小时交易数"
+  },
+  "accountComparison": {
+    "title": "多账户对比",
+    "subtitle": "并排对比多个 Stellar 账户的余额、交易量和活跃度指标。",
+    "timeWindow": "对比时间范围",
+    "refresh": "刷新",
+    "inputPlaceholder": "输入 Stellar 账户 ID (G...)",
+    "addAccount": "添加账户",
+    "removeAccount": "移除账户",
+    "emptyInput": "请输入 Stellar 账户 ID。",
+    "duplicateAccount": "该账户已在对比列表中。",
+    "maxAccountsReached": "最多可同时对比 5 个账户。",
+    "emptyState": "请在上方添加两个或更多 Stellar 账户，以并排对比它们的余额和交易量。",
+    "loading": "正在加载账户指标…",
+    "notFound": "未找到该账户的指标数据。",
+    "nativeBalance": "原生余额",
+    "usdBalance": "USD 余额",
+    "txVolume": "交易量",
+    "status": "状态",
+    "trustlines": "信任线",
+    "signers": "签名者"
   }
 }

@@ -11,7 +11,8 @@
   "tabs": {
     "dashboard": "ダッシュボード",
     "ledgers": "レジャー",
-    "transactions": "トランザクション"
+    "transactions": "トランザクション",
+    "comparison": "アカウント比較"
   },
   "errors": {
     "failedToLoad": "ダッシュボードデータの読み込みに失敗しました",
@@ -33,7 +34,9 @@
     "from": "開始",
     "to": "終了",
     "exportData": "データをエクスポート",
-    "exporting": "エクスポート中"
+    "exporting": "エクスポート中",
+    "pdfReport": "PDFレポート",
+    "shareableImage": "共有用画像"
   },
   "ledgers": {
     "title": "レジャー",
@@ -99,7 +102,15 @@
       "averageFee": "平均手数料（ストループ）",
       "successRate": "成功率（%）",
       "ariaLabel": "{{metric}}を表示するネットワーク比較チャート"
-    }
+    },
+    "forecast": "予測",
+    "historical": "履歴",
+    "expectedForecast": "予測値",
+    "ariaGroupLabel": "{{count}}個の時間枠を含むトランザクション量チャート",
+    "barAriaLabel": "{{time}}: {{count}}件のトランザクション、成功率 {{successRate}}%",
+    "failed": "失敗",
+    "successRateOverTime": "成功率の推移",
+    "successful": "成功"
   },
   "freshness": {
     "justNow": "たった今",
@@ -110,5 +121,64 @@
     "daysAgo": "{{count}}日前",
     "daysAgo_plural": "{{count}}日前",
     "lastUpdated": "最終更新"
+  },
+  "networkStatus": {
+    "api": "API",
+    "indexer": "インデクサー",
+    "dataSource": "データソース",
+    "healthy": "正常",
+    "unhealthy": "異常",
+    "stalled": "停止中",
+    "active": "稼働中"
+  },
+  "breadcrumbs": {
+    "home": "ホーム",
+    "dashboard": "ダッシュボード",
+    "ledgers": "レジャー",
+    "transactions": "トランザクション",
+    "filtered": "フィルター済み範囲",
+    "comparison": "アカウント比較"
+  },
+  "layout": {
+    "customize": "レイアウトをカスタマイズ",
+    "done": "完了",
+    "hidePanel": "パネルを非表示",
+    "moveDown": "下に移動",
+    "moveUp": "上に移動",
+    "panels": "ダッシュボードパネル",
+    "resetLayout": "レイアウトをリセット",
+    "showPanel": "パネルを表示"
+  },
+  "widgets": {
+    "active": "アクティブ",
+    "byActivity24h": "24時間アクティビティ順",
+    "byVolume24h": "24時間取引量順",
+    "inactive": "非アクティブ",
+    "noData": "まだデータがありません。",
+    "topAccounts": "トップアカウント",
+    "topAssets": "トップアセット",
+    "trades": "取引",
+    "txCount24h": "24時間トランザクション数"
+  },
+  "accountComparison": {
+    "title": "マルチアカウント比較",
+    "subtitle": "複数のStellarアカウントの残高、トランザクション量、アクティビティを並べて比較します。",
+    "timeWindow": "比較期間",
+    "refresh": "更新",
+    "inputPlaceholder": "StellarアカウントIDを入力 (G...)",
+    "addAccount": "アカウントを追加",
+    "removeAccount": "アカウントを削除",
+    "emptyInput": "StellarアカウントIDを入力してください。",
+    "duplicateAccount": "このアカウントはすでに比較対象に含まれています。",
+    "maxAccountsReached": "一度に比較できるアカウントは最大5件です。",
+    "emptyState": "上で2つ以上のStellarアカウントを追加すると、残高とトランザクション量を並べて比較できます。",
+    "loading": "アカウント指標を読み込み中…",
+    "notFound": "このアカウントの指標が見つかりませんでした。",
+    "nativeBalance": "ネイティブ残高",
+    "usdBalance": "USD残高",
+    "txVolume": "Tx数",
+    "status": "ステータス",
+    "trustlines": "トラストライン",
+    "signers": "署名者"
   }
 }

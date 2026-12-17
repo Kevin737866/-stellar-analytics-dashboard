@@ -22,11 +22,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { NetworkStatusIndicator } from '../components/NetworkStatusIndicator';
+import { AccountComparisonView } from '../components/AccountComparisonView';
 
 export function DashboardPage() {
   const { data, loading, error, retry } = useDashboardData();
   const { data: freshnessData } = useDataFreshness();
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'ledgers' | 'transactions'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'ledgers' | 'transactions' | 'comparison'>('dashboard');
   // Issue #230: chart drill-down — clicking a bar in TransactionsChart jumps
   // to the Transactions tab pre-filtered to that bar's time bucket.
   const [drillDownRange, setDrillDownRange] = useState<{ startTime: string; endTime: string } | null>(
@@ -264,6 +265,22 @@ export function DashboardPage() {
               fontFamily: 'monospace'
             }}>Alt+3</kbd>
           </button>
+          <button
+            onClick={() => setActiveTab('comparison')}
+            style={{
+              padding: '8px 0',
+              border: 'none',
+              background: 'transparent',
+              borderBottom:
+                activeTab === 'comparison' ? '2px solid #3b82f6' : '2px solid transparent',
+              cursor: 'pointer',
+              fontSize: '14px',
+              fontWeight: activeTab === 'comparison' ? 600 : 400,
+              color: activeTab === 'comparison' ? '#3b82f6' : '#6b7280',
+            }}
+          >
+            {t('tabs.comparison')}
+          </button>
         </div>
       </div>
 
@@ -354,6 +371,8 @@ export function DashboardPage() {
           onClearTimeRange={() => setDrillDownRange(null)}
         />
       )}
+
+      {activeTab === 'comparison' && <AccountComparisonView />}
     </main>
   );
 }

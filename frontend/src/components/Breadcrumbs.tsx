@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
 interface BreadcrumbsProps {
-  activeTab: 'dashboard' | 'ledgers' | 'transactions';
-  onNavigate: (tab: 'dashboard' | 'ledgers' | 'transactions') => void;
+  activeTab: 'dashboard' | 'ledgers' | 'transactions' | 'comparison';
+  onNavigate: (tab: 'dashboard' | 'ledgers' | 'transactions' | 'comparison') => void;
   drillDownRange: { startTime: string; endTime: string } | null;
   onClearFilter?: () => void;
 }
@@ -15,7 +15,7 @@ export function Breadcrumbs({ activeTab, onNavigate, drillDownRange, onClearFilt
     onNavigate('dashboard');
   };
 
-  const handleTabClick = (tab: 'dashboard' | 'ledgers' | 'transactions') => (e: React.MouseEvent) => {
+  const handleTabClick = (tab: 'dashboard' | 'ledgers' | 'transactions' | 'comparison') => (e: React.MouseEvent) => {
     e.preventDefault();
     onNavigate(tab);
   };
@@ -81,7 +81,11 @@ export function Breadcrumbs({ activeTab, onNavigate, drillDownRange, onClearFilt
                 }}
                 onClick={drillDownRange ? handleTabClick('transactions') : undefined}
               >
-                {activeTab === 'ledgers' ? t('breadcrumbs.ledgers') : t('breadcrumbs.transactions')}
+                {activeTab === 'ledgers'
+                  ? t('breadcrumbs.ledgers')
+                  : activeTab === 'comparison'
+                    ? t('breadcrumbs.comparison')
+                    : t('breadcrumbs.transactions')}
               </span>
             </li>
           </>
@@ -97,7 +101,8 @@ export function Breadcrumbs({ activeTab, onNavigate, drillDownRange, onClearFilt
               {onClearFilter && (
                 <button
                   onClick={onClearFilter}
-                  title="Clear filter"
+                  title={t('transactions.clearFilter')}
+                  aria-label={t('transactions.clearFilter')}
                   style={{
                     border: 'none',
                     background: 'transparent',

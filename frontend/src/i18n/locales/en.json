@@ -11,7 +11,8 @@
   "tabs": {
     "dashboard": "Dashboard",
     "ledgers": "Ledgers",
-    "transactions": "Transactions"
+    "transactions": "Transactions",
+    "comparison": "Account Comparison"
   },
   "errors": {
     "failedToLoad": "Failed to load dashboard data",
@@ -104,7 +105,12 @@
       "averageFee": "Avg Fee (stroops)",
       "successRate": "Success Rate (%)",
       "ariaLabel": "Network comparison chart showing {{metric}}"
-    }
+    },
+    "ariaGroupLabel": "Transaction volume chart with {{count}} time buckets",
+    "barAriaLabel": "{{time}}: {{count}} transactions, {{successRate}}% success rate",
+    "failed": "Failed",
+    "successRateOverTime": "Success Rate Over Time",
+    "successful": "Successful"
   },
   "freshness": {
     "justNow": "Just now",
@@ -130,6 +136,49 @@
     "dashboard": "Dashboard",
     "ledgers": "Ledgers",
     "transactions": "Transactions",
-    "filtered": "Filtered Range"
+    "filtered": "Filtered Range",
+    "comparison": "Account Comparison"
+  },
+  "layout": {
+    "customize": "Customize Layout",
+    "done": "Done",
+    "hidePanel": "Hide panel",
+    "moveDown": "Move down",
+    "moveUp": "Move up",
+    "panels": "Dashboard Panels",
+    "resetLayout": "Reset Layout",
+    "showPanel": "Show panel"
+  },
+  "widgets": {
+    "active": "Active",
+    "byActivity24h": "By 24h Activity",
+    "byVolume24h": "By 24h Volume",
+    "inactive": "Inactive",
+    "noData": "No data available yet.",
+    "topAccounts": "Top Accounts",
+    "topAssets": "Top Assets",
+    "trades": "trades",
+    "txCount24h": "24h Transactions"
+  },
+  "accountComparison": {
+    "title": "Multi-Account Comparison",
+    "subtitle": "Compare Stellar account balances, transaction volume, and activity side by side.",
+    "timeWindow": "Comparison time window",
+    "refresh": "Refresh",
+    "inputPlaceholder": "Enter Stellar account ID (G...)",
+    "addAccount": "Add Account",
+    "removeAccount": "Remove account",
+    "emptyInput": "Please enter a Stellar account ID.",
+    "duplicateAccount": "This account is already in the comparison.",
+    "maxAccountsReached": "You can compare up to 5 accounts at a time.",
+    "emptyState": "Add two or more Stellar accounts above to compare their balances and transaction volume side by side.",
+    "loading": "Loading account metrics…",
+    "notFound": "No metrics found for this account.",
+    "nativeBalance": "Native Balance",
+    "usdBalance": "USD Balance",
+    "txVolume": "Tx Volume",
+    "status": "Status",
+    "trustlines": "Trustlines",
+    "signers": "Signers"
   }
 }
