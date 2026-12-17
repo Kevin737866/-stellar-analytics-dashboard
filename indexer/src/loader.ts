@@ -1,6 +1,7 @@
 import { Pool, PoolClient } from "pg";
 import { Readable } from "stream";
 import { loaderLogger } from "./logger.js";
+import { timeDbOperation } from "./metrics.js";
 
 // Batch size for bulk inserts (issue #40)
 const BATCH_SIZE = 100;
@@ -165,27 +166,35 @@ export async function writeIngestedData(
   const client = await pool.connect();
 
   try {
-    await client.query("BEGIN");
+    await timeDbOperation("begin", () => client.query("BEGIN"));
 
     // 1. Write ledger (single row — always one per cycle)
     const ledger = data.ledger;
-    await client.query(
-      `INSERT INTO ledgers (sequence, hash, closed_at, tx_count)
-       VALUES ($1, $2, $3, $4)
-       ON CONFLICT (sequence) DO NOTHING`,
-      [ledger.sequence, ledger.hash, ledger.close_time, ledger.tx_count]
+    await timeDbOperation("insert_ledgers", () =>
+      client.query(
+        `INSERT INTO ledgers (sequence, hash, closed_at, tx_count)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (sequence) DO NOTHING`,
+        [ledger.sequence, ledger.hash, ledger.close_time, ledger.tx_count]
+      )
     );
 
     // 2. Bulk-insert transactions
-    await bulkInsertTransactions(client, data.transactions);
+    await timeDbOperation("insert_transactions", () =>
+      bulkInsertTransactions(client, data.transactions)
+    );
 
     // 3. Bulk-insert operations
-    await bulkInsertOperations(client, data.operations);
+    await timeDbOperation("insert_operations", () =>
+      bulkInsertOperations(client, data.operations)
+    );
 
     // 4. Bulk-insert payments
-    await bulkInsertPayments(client, data.payments);
+    await timeDbOperation("insert_payments", () =>
+      bulkInsertPayments(client, data.payments)
+    );
 
-    await client.query("COMMIT");
+    await timeDbOperation("commit", () => client.query("COMMIT"));
 
     // Issue #210: notify the API's real-time subscription layer that a new
     // ledger has landed (see api/src/pg-listener.ts). Best-effort — a

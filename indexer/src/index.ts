@@ -15,7 +15,25 @@ import { broadcastRealtimeUpdate } from './websocket.js';
 import { validateConfig, type StellarNetwork } from './config.js';
 import { indexerLogger } from './logger.js';
 import { initializeAlertService, alertService } from './alerting/index.js';
-import { registry } from './metrics.js';
+import {
+  getMetricsText,
+  metricsContentType,
+  observeQueueLatency,
+  recordIngestionRate,
+  last_processed_ledger,
+  ingestion_delay_ledgers,
+  ledger_gap_count,
+  missing_ledgers,
+} from './metrics.js';
+import { buildHealthPayload } from './health.js';
+import { generateGapReport } from './gap-detector.js';
+import {
+  buildGapAlertSummary,
+  computeIngestionDelay,
+  getGapAlertLogger,
+  sendGapAlert,
+  shouldEmitGapAlert,
+} from './gap-alerts.js';
 
 // ---------------------------------------------------------------------------
 // Validate configuration on startup – fails fast with clear error messages
@@ -50,6 +68,12 @@ interface IndexerState {
   lastHighErrorRateAlertAt: Date | null;
   lastDatabaseErrorAlertAt: Date | null;
   lastHorizonErrorAlertAt: Date | null;
+  // Gap detection state (Issue #321)
+  lastGapReport: { gapCount: number; missingLedgers: number; scannedAt: string } | null;
+  lastGapAlertAt: Date | null;
+  // Ingestion-rate sampling window
+  rateWindowStartedAt: number;
+  rateWindowLedgerCount: number;
 }
 
 const state: IndexerState = {
@@ -66,6 +90,10 @@ const state: IndexerState = {
   lastHighErrorRateAlertAt: null,
   lastDatabaseErrorAlertAt: null,
   lastHorizonErrorAlertAt: null,
+  lastGapReport: null,
+  lastGapAlertAt: null,
+  rateWindowStartedAt: Date.now(),
+  rateWindowLedgerCount: 0,
 };
 
 // ── Health helpers (issue #42) ────────────────────────────────────────────────
@@ -126,13 +154,6 @@ async function checkHorizonHealth(): Promise<{
   }
 }
 
-function computeProcessingLag(): number | null {
-  if (state.latestHorizonLedger === null || state.lastProcessedLedger === null) {
-    return null;
-  }
-  return state.latestHorizonLedger - state.lastProcessedLedger;
-}
-
 function computeErrorRate(): number {
   if (state.cycleCount === 0) return 0;
   return parseFloat(((state.errorCount / state.cycleCount) * 100).toFixed(2));
@@ -174,6 +195,16 @@ async function runCycle(): Promise<void> {
     state.lastProcessedLedger = normalizedData.ledger.sequence;
     state.lastProcessedAt = new Date();
 
+    // Record ingestion metrics (Issue #320)
+    last_processed_ledger.set(state.lastProcessedLedger);
+    observeQueueLatency(ingested.ledger.closed_at);
+    state.rateWindowLedgerCount += 1;
+    const rateElapsedMs = Date.now() - state.rateWindowStartedAt;
+    if (rateElapsedMs >= 10_000) {
+      recordIngestionRate(state.rateWindowLedgerCount, rateElapsedMs);
+      state.rateWindowStartedAt = Date.now();
+      state.rateWindowLedgerCount = 0;
+    }
     // Broadcast update
     broadcastRealtimeUpdate({
       network,
@@ -221,66 +252,98 @@ async function runCycle(): Promise<void> {
 
 // ── Health check server (issue #42) ──────────────────────────────────────────
 
-async function buildHealthResponse(): Promise<{
-  status: 'ok' | 'degraded' | 'error';
-  checks: Record<string, any>;
-  metrics: Record<string, any>;
-}> {
+async function buildHealthResponse() {
   const [dbHealth, horizonHealth] = await Promise.all([
     checkDatabaseHealth(),
     checkHorizonHealth(),
   ]);
 
-  const lag = computeProcessingLag();
-  const errorRate = computeErrorRate();
+  return buildHealthPayload({
+    network,
+    startedAt: state.startedAt,
+    lastProcessedLedger: state.lastProcessedLedger,
+    lastProcessedAt: state.lastProcessedAt,
+    latestHorizonLedger: state.latestHorizonLedger,
+    cycleCount: state.cycleCount,
+    errorCount: state.errorCount,
+    lastError: state.lastError,
+    lastErrorAt: state.lastErrorAt,
+    lastBatch: state.lastBatchMetrics
+      ? {
+          transactions: state.lastBatchMetrics.totalTransactions,
+          operations: state.lastBatchMetrics.totalOperations,
+          payments: state.lastBatchMetrics.totalPayments,
+          durationMs: state.lastBatchMetrics.durationMs,
+        }
+      : null,
+    lastGapReport: state.lastGapReport,
+    database: dbHealth,
+    horizon: horizonHealth,
+    staleAfterMs: Math.max(30_000, POLL_INTERVAL_MS * 3),
+    lagThresholdLedgers: 10,
+  });
+}
 
-  // Determine overall status
-  let status: 'ok' | 'degraded' | 'error' = 'ok';
-  if (!dbHealth.ok || !horizonHealth.ok) {
-    status = 'error';
-  } else if (lag !== null && lag > 10) {
-    status = 'degraded';
-  } else if (errorRate > 10) {
-    status = 'degraded';
-  }
+/**
+ * Detect ledger gaps and ingestion delay, update metrics, and emit an alert
+ * summary (plus optional webhook) when thresholds are crossed.
+ *
+ * Issue #321 – Add ledger gap detection alerts
+ */
+async function runGapScan(): Promise<void> {
+  if (!pool || state.isShuttingDown || !config.gapAlerts.enabled) return;
 
-  return {
-    status,
-    checks: {
-      database: {
-        ok: dbHealth.ok,
-        latencyMs: dbHealth.latencyMs,
-        error: dbHealth.error,
-      },
-      horizon: {
-        ok: horizonHealth.ok,
-        latestLedger: horizonHealth.latestLedger,
-        latencyMs: horizonHealth.latencyMs,
-        error: horizonHealth.error,
-      },
-    },
-    metrics: {
+  try {
+    const report = await generateGapReport(
+      pool,
       network,
-      uptime: Math.floor((Date.now() - state.startedAt.getTime()) / 1000),
-      lastProcessedLedger: state.lastProcessedLedger,
-      lastProcessedAt: state.lastProcessedAt?.toISOString() ?? null,
-      processingLagLedgers: lag,
-      cycleCount: state.cycleCount,
-      errorCount: state.errorCount,
-      errorRatePct: errorRate,
-      lastError: state.lastError,
-      lastErrorAt: state.lastErrorAt?.toISOString() ?? null,
-      lastBatch: state.lastBatchMetrics
-        ? {
-            transactions: state.lastBatchMetrics.totalTransactions,
-            operations: state.lastBatchMetrics.totalOperations,
-            payments: state.lastBatchMetrics.totalPayments,
-            durationMs: state.lastBatchMetrics.durationMs,
-          }
-        : null,
-      time: new Date().toISOString(),
-    },
-  };
+      state.lastProcessedLedger
+    );
+
+    state.lastGapReport = {
+      gapCount: report.gaps.length,
+      missingLedgers: report.totalMissing,
+      scannedAt: report.scannedAt,
+    };
+    ledger_gap_count.set(report.gaps.length);
+    missing_ledgers.set(report.totalMissing);
+
+    const latestHorizon =
+      report.horizonLatestSequence || state.latestHorizonLedger;
+    const delay = computeIngestionDelay(
+      state.lastProcessedLedger,
+      latestHorizon
+    );
+    if (delay !== null) ingestion_delay_ledgers.set(delay);
+
+    const summary = buildGapAlertSummary(
+      {
+        gapCount: report.gaps.length,
+        missingLedgers: report.totalMissing,
+        lastProcessedLedger: state.lastProcessedLedger,
+        latestHorizonLedger: latestHorizon,
+        gaps: report.gaps,
+      },
+      config.gapAlerts
+    );
+
+    if (
+      shouldEmitGapAlert(summary, config.gapAlerts) &&
+      shouldEmitAlert(
+        state.lastGapAlertAt,
+        new Date(),
+        config.gapAlerts.cooldownMs
+      )
+    ) {
+      await sendGapAlert(summary, config.gapAlerts);
+      state.lastGapAlertAt = new Date();
+    }
+  } catch (error) {
+    getGapAlertLogger().warn(
+      { error: error instanceof Error ? error.message : String(error) },
+      'Gap scan failed'
+    );
+  }
 }
 
 function createHealthServer(): http.Server {
@@ -305,6 +368,16 @@ function createHealthServer(): http.Server {
           lastProcessedLedger: state.lastProcessedLedger,
         })
       );
+    } else if (req.url === '/metrics') {
+      // Prometheus text exposition (Issue #320)
+      try {
+        const metricsText = await getMetricsText();
+        res.writeHead(200, { 'Content-Type': metricsContentType() });
+        res.end(metricsText);
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'text/plain' });
+        res.end(`Error collecting metrics: ${String(err)}`);
+      }
     } else {
       res.writeHead(404);
       res.end();
@@ -316,6 +389,7 @@ function createHealthServer(): http.Server {
 // ── Graceful shutdown (issue #48) ─────────────────────────────────────────────
 
 let pollingTimer: ReturnType<typeof setInterval> | null = null;
+let gapScanTimer: ReturnType<typeof setInterval> | null = null;
 let healthServer: http.Server | null = null;
 
 async function shutdown(signal: string): Promise<void> {
@@ -329,11 +403,16 @@ async function shutdown(signal: string): Promise<void> {
     await alertService.alertGracefulShutdown(signal);
   }
 
-  // 1. Stop accepting new polling cycles
+  // 1. Stop accepting new polling cycles and gap scans
   if (pollingTimer !== null) {
     clearInterval(pollingTimer);
     pollingTimer = null;
     console.log('[indexer] polling loop stopped');
+  }
+  if (gapScanTimer !== null) {
+    clearInterval(gapScanTimer);
+    gapScanTimer = null;
+    console.log('[indexer] gap scan loop stopped');
   }
 
   // 2. Save checkpoint (last processed ledger)
@@ -380,8 +459,8 @@ async function main(): Promise<void> {
 
   // Start enhanced health check server (issue #42)
   healthServer = createHealthServer();
-  healthServer.listen(3001, () => {
-    console.log('[indexer] health check server listening on port 3001');
+  healthServer.listen(config.healthPort, () => {
+    console.log(`[indexer] health check server listening on port ${config.healthPort}`);
     console.log('[indexer]   GET /health  — full health report');
     console.log('[indexer]   GET /ready   — readiness probe');
     console.log('[indexer]   GET /metrics — prometheus metrics');
@@ -394,6 +473,14 @@ async function main(): Promise<void> {
   pollingTimer = setInterval(() => {
     runCycle().catch(console.error);
   }, POLL_INTERVAL_MS);
+
+  // Periodic gap / ingestion-delay detection (Issue #321)
+  if (config.gapAlerts.enabled && pool) {
+    runGapScan().catch(console.error);
+    gapScanTimer = setInterval(() => {
+      runGapScan().catch(console.error);
+    }, config.gapAlerts.scanIntervalMs);
+  }
 }
 
 main().catch((error: any) => {

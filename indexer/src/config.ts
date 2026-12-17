@@ -16,6 +16,7 @@
 
 import { configLogger } from "./logger.js";
 import type { AlertServiceConfig } from "./alerting/types.js";
+import { parseGapAlertConfig, type GapAlertConfig } from "./gap-alerts.js";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -61,6 +62,10 @@ export interface IndexerConfig {
   // Alerting settings (Issue #143)
   /** Alerting configuration */
   alerting: AlertServiceConfig;
+
+  // Ledger gap alerting (Issue #321)
+  /** Gap detection and ingestion-delay alerting configuration */
+  gapAlerts: GapAlertConfig;
 }
 
 // ---------------------------------------------------------------------------
@@ -229,6 +234,7 @@ export function validateConfig(): IndexerConfig {
     backfillBatchSize,
     backfillBatchDelayMs,
     alerting: parseAlertingConfig(),
+    gapAlerts: parseGapAlertConfig(),
   };
 
   configLogger.info(
@@ -242,6 +248,7 @@ export function validateConfig(): IndexerConfig {
       backfillBatchSize: config.backfillBatchSize,
       databaseConfigured: config.databaseUrl !== null,
       alertingEnabled: config.alerting.enabled,
+      gapAlertsEnabled: config.gapAlerts.enabled,
     },
     "Configuration validated successfully"
   );

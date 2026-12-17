@@ -40,6 +40,11 @@ Central reference for every environment variable consumed by the Stellar Analyti
 | `ALERT_ERROR_RATE_PERCENT` | No | `10` | Error-rate threshold for alerts |
 | `ALERT_DLQ_SIZE_THRESHOLD` | No | `100` | Dead-letter queue size threshold |
 | `ALERT_CIRCUIT_BREAKER_OPEN` | No | `true` | Alert when Horizon circuit breaker opens |
+| `GAP_ALERTS_ENABLED` | No | `true` | Enable periodic ledger gap / ingestion-delay detection |
+| `GAP_ALERT_WEBHOOK_URL` | No | — | Optional webhook for gap alert summaries |
+| `GAP_ALERT_COOLDOWN_MS` | No | `300000` | Cooldown between gap alerts |
+| `GAP_SCAN_INTERVAL_MS` | No | `60000` | Gap scan interval in milliseconds |
+| `INGESTION_DELAY_THRESHOLD_LEDGERS` | No | `10` | Ledger lag that triggers an ingestion-delay alert |
 
 \* Required for data persistence; without it the indexer runs in dry-run mode.
 
