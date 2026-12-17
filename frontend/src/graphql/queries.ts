@@ -149,3 +149,72 @@ export const ACCOUNT_METRICS_QUERY = gql`
   }
 `;
 
+export const ACCOUNT_QUERY = gql`
+  query GetAccount($accountId: String!) {
+    account(accountId: $accountId) {
+      accountId
+      balance
+      assetType
+      assetCode
+      assetIssuer
+      buyingLiabilities
+      sellingLiabilities
+      lastModifiedLedger
+      isAuthorized
+      isClawbackEnabled
+      sequenceNumber
+      numSubentries
+      signers
+      sponsor
+      numSponsored
+      numSponsoring
+      createdAt
+      updatedAt
+    }
+  }
+`;
+
+export const ACCOUNT_TRUSTLINES_QUERY = gql`
+  query GetAccountTrustlines($accountId: String!) {
+    accountTrustlines(accountId: $accountId) {
+      assetType
+      assetCode
+      assetIssuer
+      balance
+      limit
+      buyingLiabilities
+      sellingLiabilities
+      isAuthorized
+      lastModifiedLedger
+      sponsor
+    }
+  }
+`;
+
+export const ACCOUNT_OPERATION_STATS_QUERY = gql`
+  query GetAccountOperationStats($accountId: String!) {
+    accountOperationStats(accountId: $accountId) {
+      accountId
+      total
+      last24h
+      last7d
+      last30d
+    }
+  }
+`;
+
+export const ACCOUNT_SUGGESTIONS_QUERY = gql`
+  query GetAccountSuggestions($filter: AccountFilterInput) {
+    accounts(pagination: { first: 6 }, filter: $filter) {
+      edges {
+        node {
+          accountId
+          balance
+          assetType
+          createdAt
+        }
+      }
+      totalCount
+    }
+  }
+`;

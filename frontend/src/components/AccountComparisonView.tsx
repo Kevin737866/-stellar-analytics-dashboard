@@ -9,6 +9,7 @@ import { useState, useEffect } from 'react';
 import { useApolloClient } from '@apollo/client';
 import { useTranslation } from 'react-i18next';
 import { ACCOUNT_METRICS_QUERY } from '../graphql/queries';
+import { AccountAutocomplete } from './AccountAutocomplete';
 
 export type ComparisonWindow = '24h' | '7d' | '30d';
 
@@ -49,7 +50,12 @@ function getTxVolumeForWindow(m: AccountMetricsNode, window: ComparisonWindow): 
   }
 }
 
-export function AccountComparisonView() {
+export interface AccountComparisonViewProps {
+  /** Issue #314: open the full account drill-down for a compared account. */
+  onViewAccount?: (accountId: string) => void;
+}
+
+export function AccountComparisonView({ onViewAccount }: AccountComparisonViewProps = {}) {
   const { t, i18n } = useTranslation();
   const client = useApolloClient();
   const [inputId, setInputId] = useState('');
@@ -115,9 +121,8 @@ export function AccountComparisonView() {
     };
   }, [accountIds, client, entries, t]);
 
-  const handleAddAccount = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = inputId.trim();
+  const addAccount = (rawAccountId: string) => {
+    const trimmed = rawAccountId.trim();
     if (!trimmed) {
       setInputError(t('accountComparison.emptyInput'));
       return;
@@ -133,6 +138,11 @@ export function AccountComparisonView() {
     setInputError(null);
     setAccountIds((prev) => [...prev, trimmed]);
     setInputId('');
+  };
+
+  const handleAddAccount = (e: React.FormEvent) => {
+    e.preventDefault();
+    addAccount(inputId);
   };
 
   const handleRemoveAccount = (id: string) => {
@@ -217,23 +227,12 @@ export function AccountComparisonView() {
       </div>
 
       <form onSubmit={handleAddAccount} className="account-comparison-form">
-        <input
-          type="text"
+        <AccountAutocomplete
           value={inputId}
-          onChange={(e) => setInputId(e.target.value)}
+          onChange={setInputId}
+          onSelect={addAccount}
+          label={t('accountComparison.inputPlaceholder')}
           placeholder={t('accountComparison.inputPlaceholder')}
-          aria-label={t('accountComparison.inputPlaceholder')}
-          style={{
-            flex: 1,
-            minWidth: '200px',
-            padding: '8px 12px',
-            borderRadius: '8px',
-            border: '1px solid var(--color-border)',
-            background: 'var(--color-input-bg, var(--color-card-background))',
-            color: 'var(--color-text-primary)',
-            fontSize: '13px',
-            fontFamily: 'monospace',
-          }}
         />
         <button
           type="submit"
@@ -290,22 +289,45 @@ export function AccountComparisonView() {
                     <span title={id} style={{ fontFamily: 'monospace', fontSize: '13px', fontWeight: 700, wordBreak: 'break-all' }}>
                       {truncateAccount(id)}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveAccount(id)}
-                      aria-label={t('accountComparison.removeAccount')}
-                      title={t('accountComparison.removeAccount')}
-                      style={{
-                        border: 'none',
-                        background: 'transparent',
-                        color: 'var(--color-text-tertiary)',
-                        cursor: 'pointer',
-                        fontSize: '14px',
-                        padding: '2px 6px',
-                      }}
-                    >
-                      ✕
-                    </button>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      {onViewAccount && (
+                        <button
+                          type="button"
+                          onClick={() => onViewAccount(id)}
+                          aria-label={t('accountDetails.viewDetails')}
+                          title={t('accountDetails.viewDetails')}
+                          style={{
+                            border: '1px solid var(--color-border)',
+                            background: 'var(--color-card-background)',
+                            color: 'var(--color-primary)',
+                            cursor: 'pointer',
+                            fontSize: '11px',
+                            fontWeight: 600,
+                            padding: '3px 8px',
+                            borderRadius: '6px',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {t('accountDetails.viewDetails')}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveAccount(id)}
+                        aria-label={t('accountComparison.removeAccount')}
+                        title={t('accountComparison.removeAccount')}
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          color: 'var(--color-text-tertiary)',
+                          cursor: 'pointer',
+                          fontSize: '14px',
+                          padding: '2px 6px',
+                        }}
+                      >
+                        ✕
+                      </button>
+                    </span>
                   </div>
 
                   {entry?.loading && (
