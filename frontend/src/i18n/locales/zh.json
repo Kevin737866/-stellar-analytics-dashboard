@@ -20,7 +20,19 @@
   "errors": {
     "failedToLoad": "加载仪表板数据失败",
     "couldNotRefresh": "无法刷新数据",
-    "exportFailed": "导出失败。请重试。"
+    "exportFailed": "导出失败。请重试。",
+    "transientTitle": "连接问题",
+    "transientBody": "仪表板无法访问分析 API。下方数据可能已过期。",
+    "transientStep1": "请确认网络连接仍然正常。",
+    "transientStep2": "请等待几秒钟后重试，API 可能正在重启。",
+    "rateLimitStep": "请求过多，请等待约一分钟后重试。",
+    "transientStep3": "如果仍然失败，请先查看 API 状态指示器，再重新加载页面。",
+    "permanentTitle": "请求被拒绝",
+    "permanentBody": "分析 API 拒绝了此请求，重试不会解决问题。",
+    "permanentStep1": "请重新加载页面以开始新的会话。",
+    "permanentStep2": "如果问题仍然存在，请将上方的错误信息发送给仪表板管理员。",
+    "recoveryHeading": "恢复步骤",
+    "retrying": "正在重试…"
   },
   "metrics": {
     "totalLedgers": "总账本数",

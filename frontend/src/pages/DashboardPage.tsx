@@ -27,6 +27,7 @@ import { AccountExplorer } from '../components/AccountExplorer';
 import { AccountDetailView } from '../components/AccountDetailView';
 import { ContrastToggle } from '../components/ContrastToggle';
 import { OnboardingTour, hasCompletedOnboarding } from '../components/OnboardingTour';
+import { TransientErrorNotice } from '../components/TransientErrorNotice';
 import { useTheme } from '../contexts/ThemeContext';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 
@@ -76,48 +77,29 @@ export function DashboardPage() {
   }
 
   // ── Error state ────────────────────────────────────────────────────────────
+  // Issue #317: a transient fetch failure gets a retry button plus recovery
+  // guidance instead of a dead end.
   if (error && !data) {
     return (
       <main className="app">
         <h1>{t('app.title')}</h1>
-        <div
-          role="alert"
-          style={{
-            background: 'var(--color-error-bg)',
-            border: '1px solid var(--color-error-border)',
-            borderRadius: '12px',
-            padding: '20px',
-            marginBottom: '16px',
-          }}
-        >
-          <h2 style={{ margin: '0 0 8px', color: 'var(--color-error)', fontSize: '16px' }}>
-            {t('errors.failedToLoad')}
-          </h2>
-          <p style={{ margin: '0 0 12px', color: 'var(--color-text-secondary)', fontSize: '14px' }}>
-            {error.message}
-          </p>
-          <button
-            onClick={retry}
-            title={`${t('app.retry')} (Alt+r)`}
-            style={{
-              background: 'var(--color-error)',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '8px',
-              padding: '8px 16px',
-              cursor: 'pointer',
-              fontSize: '14px',
-            }}
-          >
-            {t('app.retry')}
-          </button>
-        </div>
+        <TransientErrorNotice error={error} onRetry={retry} retrying={loading} />
+      </main>
+    );
+  }
+
+  // ── Empty response (no data, no error) ─────────────────────────────────────
+  if (!data) {
+    return (
+      <main className="app">
+        <h1>{t('app.title')}</h1>
+        <CardSkeleton count={8} />
       </main>
     );
   }
 
   // ── Data state ─────────────────────────────────────────────────────────────
-  const stats = data!;
+  const stats = data;
 
   const metrics = [
     { label: t('metrics.totalLedgers'), value: stats.totalLedgers.toLocaleString() },
@@ -214,6 +196,17 @@ export function DashboardPage() {
           )}
         </div>
       </header>
+
+      {/* Issue #317: keep stale data visible, but offer a retry when the last
+          refresh failed. */}
+      {error && (
+        <TransientErrorNotice
+          error={error}
+          onRetry={retry}
+          retrying={loading}
+          variant="inline"
+        />
+      )}
 
       {/* Breadcrumbs Navigation */}
       <Breadcrumbs

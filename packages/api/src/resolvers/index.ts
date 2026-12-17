@@ -2,6 +2,7 @@ import { ledgerResolvers } from './ledgers';
 import { transactionResolvers } from './transactions';
 import { analyticsResolvers } from './analytics';
 import { cohortResolvers } from './cohorts';
+import { freshnessResolvers } from './freshness';
 import { pubsub, EVENTS } from '../pubsub';
 import { authService } from '../services/auth';
 import { db } from '../database/connection';
@@ -14,6 +15,7 @@ export const resolvers = {
     ...transactionResolvers.Query,
     ...analyticsResolvers.Query,
     ...cohortResolvers.Query,
+    ...freshnessResolvers.Query,
     me: async (_: any, __: any, context: any) => {
       if (!context.user) {
         return null;
@@ -131,7 +133,21 @@ export const resolvers = {
   Subscription: {
     ledgerAdded: {
       subscribe: () => pubsub.asyncIterator([EVENTS.LEDGER_ADDED]),
-      resolve: (payload: any) => payload.ledgerAdded,
+      resolve: (payload: any) => {
+        const ledger = payload?.ledgerAdded;
+        if (!ledger) return null;
+        // Publishers may send either the full ledger row or an already
+        // projected event; normalise both to the LedgerAddedEvent shape.
+        if (ledger.transactionCount !== undefined && ledger.closeTime !== undefined) {
+          return ledger;
+        }
+        return {
+          sequence: ledger.sequence,
+          transactionCount:
+            (ledger.successfulTransactionCount ?? 0) + (ledger.failedTransactionCount ?? 0),
+          closeTime: ledger.closedAt ?? ledger.close_time,
+        };
+      },
     },
     transactionAdded: {
       subscribe: () => pubsub.asyncIterator([EVENTS.TRANSACTION_ADDED]),

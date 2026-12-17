@@ -20,7 +20,19 @@
   "errors": {
     "failedToLoad": "ダッシュボードデータの読み込みに失敗しました",
     "couldNotRefresh": "データを更新できませんでした",
-    "exportFailed": "エクスポートに失敗しました。もう一度お試しください。"
+    "exportFailed": "エクスポートに失敗しました。もう一度お試しください。",
+    "transientTitle": "接続の問題",
+    "transientBody": "ダッシュボードが分析 API に接続できませんでした。表示中の数値は古い可能性があります。",
+    "transientStep1": "インターネットに接続されているか確認してください。",
+    "transientStep2": "数秒待ってから再試行してください。API が再起動中の可能性があります。",
+    "rateLimitStep": "リクエストが多すぎます。約1分待ってから再試行してください。",
+    "transientStep3": "それでも失敗する場合は、ページを再読み込みする前に API のステータス表示を確認してください。",
+    "permanentTitle": "リクエストが拒否されました",
+    "permanentBody": "分析 API がこのリクエストを拒否したため、再試行しても解決しません。",
+    "permanentStep1": "ページを再読み込みして新しいセッションを開始してください。",
+    "permanentStep2": "解決しない場合は、上記のメッセージをダッシュボード管理者に送信してください。",
+    "recoveryHeading": "復旧手順",
+    "retrying": "再試行中…"
   },
   "metrics": {
     "totalLedgers": "総レジャー数",

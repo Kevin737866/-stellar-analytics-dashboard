@@ -15,6 +15,7 @@ import { EmptyState } from './EmptyState';
 import { useLedgerAddedSubscription } from '../hooks/useLedgerAddedSubscription';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TransientErrorNotice } from './TransientErrorNotice';
 
 interface LedgerEdge {
   cursor: string;
@@ -101,11 +102,17 @@ export function LedgersList() {
 
   if (error && !data) {
     return (
-      <section className="card" role="alert">
+      <section className="card">
         <h3 style={{ margin: '0 0 8px', fontSize: '16px', fontWeight: 700 }}>
           {t('ledgers.title')}
         </h3>
-        <p style={{ margin: 0, fontSize: '13px', color: 'var(--color-error)' }}>{error.message}</p>
+        {/* Issue #317: transient failures get a retry button and guidance. */}
+        <TransientErrorNotice
+          error={error}
+          onRetry={() => void refetch()}
+          retrying={loading}
+          variant="inline"
+        />
       </section>
     );
   }

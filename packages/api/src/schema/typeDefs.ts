@@ -18,24 +18,6 @@ export const typeDefs = gql`
     endCursor: String
   }
 
-  "An edge containing a node and its cursor for pagination"
-  type Edge<T> {
-    "Opaque cursor for this node's position"
-    cursor: String!
-    "The actual data item"
-    node: T!
-  }
-
-  "A paginated collection of items with metadata"
-  type Connection<T> {
-    "List of edges in this page"
-    edges: [Edge<T>]!
-    "Pagination metadata for navigating results"
-    pageInfo: PageInfo!
-    "Total count of items matching the query (across all pages)"
-    totalCount: Int!
-  }
-
   "A Stellar asset (native XLM or custom token)"
   type Asset {
     "Type of asset: native, credit_alphanum4, or credit_alphanum12"
@@ -537,6 +519,20 @@ export const typeDefs = gql`
     sourceAccount: String
   }
 
+  "Sort direction for ordered queries"
+  enum SortDirection {
+    ASC
+    DESC
+  }
+
+  "A single sort clause for ordered queries"
+  input OrderByInput {
+    "Field to sort by"
+    field: String!
+    "Sort direction (defaults to DESC)"
+    direction: SortDirection
+  }
+
   "Root query type for all read operations"
   type Query {
     "Retrieve a paginated list of ledgers"
@@ -545,7 +541,7 @@ export const typeDefs = gql`
       pagination: PaginationInput
       "Time range to filter by"
       timeRange: TimeRangeInput
-    ): Connection<Ledger>!
+    ): LedgerConnection!
 
     "Retrieve a single ledger by sequence number"
     ledger("Ledger sequence number" sequence: Int!): Ledger
@@ -558,7 +554,7 @@ export const typeDefs = gql`
       timeRange: TimeRangeInput
       "Transaction filters"
       filter: TransactionFilterInput
-    ): Connection<Transaction>!
+    ): TransactionConnection!
 
     "Retrieve a single transaction by hash"
     transaction("Transaction hash (hex)" hash: String!): Transaction
@@ -571,7 +567,7 @@ export const typeDefs = gql`
       timeRange: TimeRangeInput
       "Operation filters"
       filter: OperationFilterInput
-    ): Connection[Operation]!
+    ): OperationConnection!
 
     "Retrieve a single operation by ID"
     operation("Operation ID" id: String!): Operation
@@ -582,7 +578,7 @@ export const typeDefs = gql`
       pagination: PaginationInput
       "Account filters"
       filter: AccountFilterInput
-    ): Connection[Account]!
+    ): AccountConnection!
 
     "Retrieve a single account by address"
     account("Stellar account address" accountId: String!): Account
@@ -593,7 +589,7 @@ export const typeDefs = gql`
       pagination: PaginationInput
       "Asset filters"
       filter: AssetFilterInput
-    ): Connection[Asset]!
+    ): AssetConnection!
 
     "Retrieve a single asset"
     asset(
@@ -655,6 +651,9 @@ export const typeDefs = gql`
     "Retrieve aggregated network statistics summary"
     stats: NetworkStats!
 
+    "Retrieve data freshness timestamps for each dashboard section"
+    dataFreshness: DataFreshness!
+
     "Retrieve status of system services (API, indexer, and data source)"
     serviceStatus: ServiceStatus!
 
@@ -709,6 +708,28 @@ export const typeDefs = gql`
     latestLedger: Int!
     "Close time of the latest ledger"
     latestLedgerTime: DateTime!
+  }
+
+  "Timestamps of the most recent data available for each dashboard section (issue #242)"
+  type DataFreshness {
+    "When ledger data was last written"
+    ledgersLastUpdated: DateTime
+    "When transaction data was last written"
+    transactionsLastUpdated: DateTime
+    "When operation data was last written"
+    operationsLastUpdated: DateTime
+    "Most recent update across all dashboard sections"
+    dashboardLastUpdated: DateTime
+  }
+
+  "Lightweight payload pushed when a new ledger is committed (issue #210)"
+  type LedgerAddedEvent {
+    "Sequence number of the new ledger"
+    sequence: Int!
+    "Number of transactions in the ledger"
+    transactionCount: Int!
+    "Close time of the ledger"
+    closeTime: DateTime!
   }
 
   "Authenticated user information"
@@ -774,7 +795,7 @@ export const typeDefs = gql`
   "Root subscription type for real-time updates via WebSocket"
   type Subscription {
     "Subscribe to new ledgers as they are added"
-    ledgerAdded: Ledger!
+    ledgerAdded: LedgerAddedEvent!
     "Subscribe to new transactions as they are confirmed"
     transactionAdded: Transaction!
     "Subscribe to new operations as they are applied"

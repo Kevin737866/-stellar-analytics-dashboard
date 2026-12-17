@@ -20,7 +20,19 @@
   "errors": {
     "failedToLoad": "Failed to load dashboard data",
     "couldNotRefresh": "Could not refresh data",
-    "exportFailed": "Export failed. Please try again."
+    "exportFailed": "Export failed. Please try again.",
+    "transientTitle": "Connection problem",
+    "transientBody": "The dashboard could not reach the analytics API. The figures below may be out of date.",
+    "transientStep1": "Check that you are still connected to the internet.",
+    "transientStep2": "Wait a few seconds, then retry — the API may be restarting.",
+    "rateLimitStep": "Wait about a minute before retrying — too many requests were sent.",
+    "transientStep3": "If it keeps failing, check the API status indicator before reloading the page.",
+    "permanentTitle": "Request rejected",
+    "permanentBody": "The analytics API rejected this request, so retrying will not help.",
+    "permanentStep1": "Reload the page to start a fresh session.",
+    "permanentStep2": "If it still fails, send the message above to the dashboard administrator.",
+    "recoveryHeading": "How to recover",
+    "retrying": "Retrying…"
   },
   "metrics": {
     "totalLedgers": "Total Ledgers",

@@ -25,3 +25,10 @@ export const ingestion_duration_seconds = new Histogram({
   help: 'Duration of the ingestion process in seconds',
   registers: [registry],
 });
+
+export const duplicate_records_skipped_total = new Counter({
+  name: 'duplicate_records_skipped_total',
+  help: 'Total number of duplicate records skipped during ingestion',
+  labelNames: ['kind'],
+  registers: [registry],
+});
