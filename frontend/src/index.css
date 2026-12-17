@@ -61,10 +61,27 @@
   --color-progress-bg: #334155;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   margin: 0;
   color: var(--color-text-primary);
   background: var(--color-background);
+  overflow-x: hidden;
   transition: background var(--transition-speed) ease, color var(--transition-speed) ease;
 }
 
@@ -85,7 +102,43 @@ body {
   border: 1px solid var(--color-card-border);
   border-radius: 12px;
   padding: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   transition: background var(--transition-speed) ease, border-color var(--transition-speed) ease;
+}
+
+.account-comparison-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.account-comparison-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.account-comparison-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.account-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.account-comparison-card {
+  min-width: 0;
 }
 
 /* ── Responsive layout (issue #224) ────────────────────────────────────────── */
@@ -97,7 +150,15 @@ body {
 .tabs-nav {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
   scrollbar-width: thin;
+}
+
+.breadcrumbs-nav {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
 }
 
 .tabs-nav button {
@@ -165,10 +226,29 @@ body {
     border-radius: 10px;
   }
 
+  .card h3 {
+    font-size: 11px !important;
+  }
+
+  .card p {
+    font-size: clamp(18px, 5vw, 22px) !important;
+  }
+
   .grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
+
+  .account-comparison-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .account-comparison-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
 /* Skeleton loading states (issue #228) */
 @keyframes shimmer {
   0% {

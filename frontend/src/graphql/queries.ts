@@ -127,3 +127,25 @@ export const SERVICE_STATUS_QUERY = gql`
   }
 `;
 
+export const ACCOUNT_METRICS_QUERY = gql`
+  query GetAccountMetrics($accountId: String!, $timeRange: TimeRangeInput) {
+    accountMetrics(accountId: $accountId, timeRange: $timeRange) {
+      edges {
+        node {
+          accountId
+          balanceNative
+          totalBalanceUsd
+          transactionCount24h
+          transactionCount7d
+          transactionCount30d
+          firstTransaction
+          lastTransaction
+          isActive
+          trustlines
+          signers
+        }
+      }
+    }
+  }
+`;
+

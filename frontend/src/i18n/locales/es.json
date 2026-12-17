@@ -11,7 +11,8 @@
   "tabs": {
     "dashboard": "Panel",
     "ledgers": "Libros",
-    "transactions": "Transacciones"
+    "transactions": "Transacciones",
+    "comparison": "Comparación de cuentas"
   },
   "errors": {
     "failedToLoad": "Error al cargar datos del panel",
@@ -33,7 +34,9 @@
     "from": "Desde",
     "to": "Hasta",
     "exportData": "Exportar Datos",
-    "exporting": "Exportando"
+    "exporting": "Exportando",
+    "pdfReport": "Informe PDF",
+    "shareableImage": "Imagen compartible"
   },
   "ledgers": {
     "title": "Libros",
@@ -99,7 +102,15 @@
       "averageFee": "Tarifa prom. (stroops)",
       "successRate": "Tasa de éxito (%)",
       "ariaLabel": "Gráfico de comparación de red que muestra {{metric}}"
-    }
+    },
+    "forecast": "Pronóstico",
+    "historical": "Histórico",
+    "expectedForecast": "Esperado (Pronóstico)",
+    "ariaGroupLabel": "Gráfico de volumen de transacciones con {{count}} intervalos",
+    "barAriaLabel": "{{time}}: {{count}} transacciones, {{successRate}}% de éxito",
+    "failed": "Fallidas",
+    "successRateOverTime": "Tasa de éxito a lo largo del tiempo",
+    "successful": "Exitosas"
   },
   "freshness": {
     "justNow": "Ahora mismo",
@@ -110,5 +121,64 @@
     "daysAgo": "hace {{count}} día",
     "daysAgo_plural": "hace {{count}} días",
     "lastUpdated": "Última actualización"
+  },
+  "networkStatus": {
+    "api": "API",
+    "indexer": "Indexador",
+    "dataSource": "Fuente de datos",
+    "healthy": "Saludable",
+    "unhealthy": "Con errores",
+    "stalled": "Detenido",
+    "active": "Activo"
+  },
+  "breadcrumbs": {
+    "home": "Inicio",
+    "dashboard": "Panel",
+    "ledgers": "Libros",
+    "transactions": "Transacciones",
+    "filtered": "Rango filtrado",
+    "comparison": "Comparación de cuentas"
+  },
+  "layout": {
+    "customize": "Personalizar diseño",
+    "done": "Listo",
+    "hidePanel": "Ocultar panel",
+    "moveDown": "Mover abajo",
+    "moveUp": "Mover arriba",
+    "panels": "Paneles del dashboard",
+    "resetLayout": "Restablecer diseño",
+    "showPanel": "Mostrar panel"
+  },
+  "widgets": {
+    "active": "Activo",
+    "byActivity24h": "Por actividad 24h",
+    "byVolume24h": "Por volumen 24h",
+    "inactive": "Inactivo",
+    "noData": "Aún no hay datos disponibles.",
+    "topAccounts": "Cuentas principales",
+    "topAssets": "Activos principales",
+    "trades": "operaciones",
+    "txCount24h": "Transacciones 24h"
+  },
+  "accountComparison": {
+    "title": "Comparación de múltiples cuentas",
+    "subtitle": "Compare saldos, volumen de transacciones y actividad de cuentas Stellar lado a lado.",
+    "timeWindow": "Período de comparación",
+    "refresh": "Actualizar",
+    "inputPlaceholder": "Ingrese ID de cuenta Stellar (G...)",
+    "addAccount": "Agregar cuenta",
+    "removeAccount": "Eliminar cuenta",
+    "emptyInput": "Por favor ingrese un ID de cuenta Stellar.",
+    "duplicateAccount": "Esta cuenta ya está en la comparación.",
+    "maxAccountsReached": "Puede comparar hasta 5 cuentas a la vez.",
+    "emptyState": "Agregue dos o más cuentas Stellar arriba para comparar sus saldos y volumen de transacciones lado a lado.",
+    "loading": "Cargando métricas de la cuenta…",
+    "notFound": "No se encontraron métricas para esta cuenta.",
+    "nativeBalance": "Saldo nativo",
+    "usdBalance": "Saldo USD",
+    "txVolume": "Volumen Tx",
+    "status": "Estado",
+    "trustlines": "Líneas de confianza",
+    "signers": "Firmantes"
   }
 }

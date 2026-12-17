@@ -19,7 +19,7 @@ This project now includes an automated PostgreSQL backup strategy with retention
 - Point-in-time recovery prerequisites:
   - WAL archiving enabled on PostgreSQL (`archive_mode=on`)
   - WAL files persisted under `backups/wal` (or `backups/dev-wal`)
-- Backup health monitoring script with optional webhook alerts
+- Backup & WAL health monitoring scripts with optional webhook alerts (`check-backup-health.sh`, `check-wal-health.sh`, `verify-wal-restore-readiness.sh`)
 
 ## Directory Layout
 
@@ -36,6 +36,10 @@ Set these environment variables in your runtime environment as needed:
 - `BACKUP_ALERT_WEBHOOK` - optional Slack/Teams/webhook endpoint for failure alerts
 - `VERIFY_RESTORE` - `true`/`false` for per-backup archive verification
 - `BACKUP_INTERVAL_SECONDS` - backup frequency (default 86400 for daily)
+- `WAL_ARCHIVE_DIR` - directory containing archived WAL segments (defaults to `/backups/wal` or `./backups/wal`)
+- `WAL_MAX_AGE_MINUTES` - alert threshold for stale WAL segments (default `60`)
+- `WAL_CHECK_PG_STAT` - `true`/`false` to query `pg_stat_archiver` and `archive_mode` on the live PostgreSQL instance (default `false`)
+- `RESTORE_MIN_FREE_MB` - minimum free disk space required in `BACKUP_OUTPUT_DIR` for restore readiness (default `512`)
 
 ## Operations Runbook
 
@@ -58,6 +62,33 @@ pnpm backup:health
 ```
 
 Use this script in your scheduler/monitoring platform. A non-zero exit code means action is required.
+
+### 4) Check WAL archive health (indexer PITR integrity)
+
+```bash
+pnpm backup:wal-health
+```
+
+This runs `scripts/backup/check-wal-health.sh` to verify that:
+
+- The WAL archive directory (`WAL_ARCHIVE_DIR`) exists and is readable
+- Completed WAL segment files are present and non-empty (0-byte segments fail the check)
+- The newest archived WAL segment is within `WAL_MAX_AGE_MINUTES`
+- Optionally (`WAL_CHECK_PG_STAT=true`), PostgreSQL `archive_mode` is enabled and `pg_stat_archiver` has no unacknowledged archive failures
+
+### 5) Verify end-to-end restore readiness
+
+```bash
+pnpm backup:restore-readiness
+```
+
+This runs `scripts/backup/verify-wal-restore-readiness.sh` to validate:
+
+1. Base backup freshness (`check-backup-health.sh`)
+2. Base backup SHA-256 checksum and `pg_restore -l` archive integrity (`verify-latest-backup.sh`)
+3. WAL archive health and freshness (`check-wal-health.sh`)
+4. PITR timeline coverage (WAL segments cover the period after the latest base backup)
+5. Available disk space (`RESTORE_MIN_FREE_MB`) and PostgreSQL target reachability (`pg_isready` when `POSTGRES_HOST` is set)
 
 ## Restore Procedure
 
