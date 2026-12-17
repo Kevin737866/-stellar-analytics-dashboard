@@ -441,6 +441,7 @@ export function DashboardPage() {
         <TransactionsList
           initialTimeRange={drillDownRange}
           onClearTimeRange={() => setDrillDownRange(null)}
+          onAccountClick={openAccountDetails}
         />
       )}
 
