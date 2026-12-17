@@ -79,7 +79,7 @@ test.describe('Feature Name', () => {
 | `tests/fixtures/network-timeout.ts` | Simulates GraphQL timeouts in the browser |
 | `VISUAL_BASELINES.md` | Visual baseline retention policy |
 
-**74 Playwright tests** across 10 spec files — see the [test inventory](./E2E_TESTING_GUIDE.md#test-inventory) in `E2E_TESTING_GUIDE.md`.
+**77 Playwright tests** across 10 spec files — see the [test inventory](./E2E_TESTING_GUIDE.md#test-inventory) in `E2E_TESTING_GUIDE.md`.
 
 ## Test Capabilities
 

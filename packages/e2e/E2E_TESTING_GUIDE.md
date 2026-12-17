@@ -83,7 +83,7 @@ packages/e2e/
 
 ## Test Coverage
 
-<!-- e2e-test-count: 74 -->
+<!-- e2e-test-count: 77 -->
 <!-- e2e-suite-count: 10 -->
 
 ### Test inventory
@@ -97,10 +97,10 @@ packages/e2e/
 | `details.spec.ts` | 6 |
 | `responsive.spec.ts` | 7 |
 | `performance.spec.ts` | 6 |
-| `visual-regression.spec.ts` | 20 |
+| `visual-regression.spec.ts` | 23 |
 | `failure-metadata.spec.ts` | 3 |
 | `api-timeout-recovery.spec.ts` | 3 |
-| **Total** | **74** |
+| **Total** | **77** |
 
 The counts above are verified by `indexer/src/__tests__/e2e-test-counts.test.ts`. Update this table whenever you add or remove Playwright tests.
 

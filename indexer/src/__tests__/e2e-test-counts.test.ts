@@ -45,7 +45,7 @@ describe('E2E test counts (issue #488)', () => {
 
     expect(specFiles).toHaveLength(extractMarker(guide, 'e2e-suite-count'));
     expect(total).toBe(extractMarker(guide, 'e2e-test-count'));
-    expect(total).toBe(74);
+    expect(total).toBe(77);
     expect(perFile).toMatchObject({
       'auth.spec.ts': 7,
       'dashboard.spec.ts': 9,
@@ -54,7 +54,7 @@ describe('E2E test counts (issue #488)', () => {
       'details.spec.ts': 6,
       'responsive.spec.ts': 7,
       'performance.spec.ts': 6,
-      'visual-regression.spec.ts': 20,
+      'visual-regression.spec.ts': 23,
       'failure-metadata.spec.ts': 3,
       'api-timeout-recovery.spec.ts': 3,
     });
@@ -62,6 +62,6 @@ describe('E2E test counts (issue #488)', () => {
 
   it('documents the total in README.md', () => {
     const readme = readRepoFile('packages/e2e/README.md');
-    expect(readme).toContain('74 Playwright tests');
+    expect(readme).toContain('77 Playwright tests');
   });
 });
