@@ -23,11 +23,21 @@ import { useTranslation } from 'react-i18next';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { NetworkStatusIndicator } from '../components/NetworkStatusIndicator';
 import { AccountComparisonView } from '../components/AccountComparisonView';
+import { AccountExplorer } from '../components/AccountExplorer';
+import { AccountDetailView } from '../components/AccountDetailView';
+import { ContrastToggle } from '../components/ContrastToggle';
+import { OnboardingTour, hasCompletedOnboarding } from '../components/OnboardingTour';
+import { useTheme } from '../contexts/ThemeContext';
+import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
+
+type DashboardTab = 'dashboard' | 'ledgers' | 'transactions' | 'comparison' | 'accounts';
 
 export function DashboardPage() {
   const { data, loading, error, retry } = useDashboardData();
   const { data: freshnessData } = useDataFreshness();
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'ledgers' | 'transactions' | 'comparison'>('dashboard');
+  const [activeTab, setActiveTab] = useState<DashboardTab>('dashboard');
+  const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
+  const [tourOpen, setTourOpen] = useState(() => !hasCompletedOnboarding());
   // Issue #230: chart drill-down — clicking a bar in TransactionsChart jumps
   // to the Transactions tab pre-filtered to that bar's time bucket.
   const [drillDownRange, setDrillDownRange] = useState<{ startTime: string; endTime: string } | null>(
@@ -40,9 +50,15 @@ export function DashboardPage() {
     onDashboard: () => setActiveTab('dashboard'),
     onLedgers: () => setActiveTab('ledgers'),
     onTransactions: () => setActiveTab('transactions'),
+    onAccounts: () => setActiveTab('accounts'),
     onRefresh: () => retry(),
     onToggleTheme: () => toggleTheme(),
   });
+
+  const openAccountDetails = (accountId: string) => {
+    setSelectedAccountId(accountId);
+    setActiveTab('accounts');
+  };
 
   const handleChartDrillDown = (range: { startTime: string; endTime: string }) => {
     setDrillDownRange(range);
@@ -139,12 +155,39 @@ export function DashboardPage() {
           </p>
         </div>
 
-        <div className="dashboard-header-controls" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <div
+          className="dashboard-header-controls"
+          data-tour="header-controls"
+          style={{ display: 'flex', alignItems: 'center', gap: '16px' }}
+        >
           {/* Language switcher */}
           <LanguageSwitcher />
 
           {/* Theme toggle */}
           <ThemeToggle />
+
+          {/* High contrast accessibility mode (issue #315) */}
+          <ContrastToggle />
+
+          {/* Onboarding tour (issue #316) */}
+          <button
+            type="button"
+            onClick={() => setTourOpen(true)}
+            aria-label={t('onboarding.startTour')}
+            title={t('onboarding.startTour')}
+            style={{
+              background: 'var(--color-card-background)',
+              border: '1px solid var(--color-border)',
+              borderRadius: '8px',
+              padding: '8px 10px',
+              cursor: 'pointer',
+              fontSize: '12px',
+              fontWeight: 600,
+              color: 'var(--color-text-primary)',
+            }}
+          >
+            ?
+          </button>
 
           {/* Data freshness indicator */}
           <DataFreshnessIndicator
@@ -177,16 +220,25 @@ export function DashboardPage() {
         activeTab={activeTab}
         onNavigate={(tab) => {
           setActiveTab(tab);
+          if (tab !== 'accounts') {
+            setSelectedAccountId(null);
+          }
           if (tab !== 'transactions') {
             setDrillDownRange(null);
           }
         }}
         drillDownRange={drillDownRange}
         onClearFilter={() => setDrillDownRange(null)}
+        accountId={activeTab === 'accounts' ? selectedAccountId : null}
+        onClearAccount={() => setSelectedAccountId(null)}
       />
 
       {/* Tab Navigation */}
-      <div className="tabs-nav-wrapper" style={{ marginBottom: '24px', borderBottom: '1px solid #e5e7eb' }}>
+      <div
+        className="tabs-nav-wrapper"
+        data-tour="tabs"
+        style={{ marginBottom: '24px', borderBottom: '1px solid #e5e7eb' }}
+      >
         <div className="tabs-nav" style={{ display: 'flex', gap: '24px' }}>
           <button
             onClick={() => setActiveTab('dashboard')}
@@ -281,6 +333,33 @@ export function DashboardPage() {
           >
             {t('tabs.comparison')}
           </button>
+          <button
+            onClick={() => setActiveTab('accounts')}
+            data-tour="accounts-tab"
+            style={{
+              padding: '8px 0',
+              border: 'none',
+              background: 'transparent',
+              borderBottom:
+                activeTab === 'accounts' ? '2px solid #3b82f6' : '2px solid transparent',
+              cursor: 'pointer',
+              fontSize: '14px',
+              fontWeight: activeTab === 'accounts' ? 600 : 400,
+              color: activeTab === 'accounts' ? '#3b82f6' : '#6b7280',
+            }}
+          >
+            {t('tabs.accounts')}{' '}
+            <kbd style={{
+              fontSize: '10px',
+              opacity: 0.8,
+              background: 'var(--color-input-disabled)',
+              border: '1px solid var(--color-border)',
+              borderRadius: '3px',
+              padding: '1px 3px',
+              marginLeft: '4px',
+              fontFamily: 'monospace'
+            }}>Alt+4</kbd>
+          </button>
         </div>
       </div>
 
@@ -324,7 +403,7 @@ export function DashboardPage() {
       {/* Tab Content — panel order/visibility driven by useDashboardLayout (issue #231) */}
       {activeTab === 'dashboard' && (
         <>
-          <div className="grid">
+          <div className="grid" data-tour="metrics">
             {metrics.map(({ label, value }) => (
               <article key={label} className="card">
                 <h3
@@ -353,11 +432,11 @@ export function DashboardPage() {
             ))}
           </div>
 
-          <div className="grid" style={{ marginTop: '24px' }}>
+          <div className="grid" data-tour="transactions-chart" style={{ marginTop: '24px' }}>
             <TransactionsChart onDrillDown={handleChartDrillDown} />
           </div>
 
-          <div className="grid" style={{ marginTop: '24px' }}>
+          <div className="grid" data-tour="network-comparison" style={{ marginTop: '24px' }}>
             <NetworkComparisonChart />
           </div>
         </>
@@ -372,7 +451,21 @@ export function DashboardPage() {
         />
       )}
 
-      {activeTab === 'comparison' && <AccountComparisonView />}
+      {activeTab === 'comparison' && (
+        <AccountComparisonView onViewAccount={openAccountDetails} />
+      )}
+
+      {activeTab === 'accounts' &&
+        (selectedAccountId ? (
+          <AccountDetailView
+            accountId={selectedAccountId}
+            onBack={() => setSelectedAccountId(null)}
+          />
+        ) : (
+          <AccountExplorer onSelect={openAccountDetails} />
+        ))}
+
+      <OnboardingTour open={tourOpen} onClose={() => setTourOpen(false)} />
     </main>
   );
 }

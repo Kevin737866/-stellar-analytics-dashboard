@@ -344,6 +344,7 @@ export const analyticsResolvers = {
           pagination?: PaginationArgs;
           filter?: {
             accountId?: string;
+            accountIdPrefix?: string;
             minBalance?: string;
             maxBalance?: string;
             isActive?: boolean;
@@ -360,10 +361,11 @@ export const analyticsResolvers = {
           ValidationService.validateAccountFilter(args.filter);
         }
 
-        const { accountId, minBalance, maxBalance, isActive } = args.filter || {};
+        const { accountId, accountIdPrefix, minBalance, maxBalance, isActive } = args.filter || {};
 
         const cacheKey = buildCacheKey('accounts', {
           accountId,
+          accountIdPrefix,
           minBalance,
           maxBalance,
           isActive,
@@ -378,6 +380,10 @@ export const analyticsResolvers = {
           if (accountId) {
             whereClause += ` AND account_id = $${paramIndex++}`;
             params.push(accountId);
+          }
+          if (accountIdPrefix) {
+            whereClause += ` AND account_id LIKE $${paramIndex++}`;
+            params.push(`${accountIdPrefix}%`);
           }
           if (minBalance) {
             whereClause += ` AND CAST(balance AS NUMERIC) >= $${paramIndex++}`;
@@ -891,6 +897,74 @@ export const analyticsResolvers = {
         return createConnection(result, args.pagination || {}, (item) =>
           item.timestamp.toISOString()
         );
+      }
+    ),
+
+    accountTrustlines: withResolverLogging(
+      'Query.accountTrustlines',
+      async (
+        parent: unknown,
+        args: { accountId: string },
+        _context: unknown,
+        _info: GraphQLResolveInfo
+      ) => {
+        ValidationService.validateAddress(args.accountId);
+
+        const trustlines = await db.query(
+          `SELECT
+            a.asset_type, a.asset_code, a.asset_issuer,
+            t.balance, t."limit", t.buying_liabilities, t.selling_liabilities,
+            t.is_authorized, t.last_modified_ledger, t.sponsor
+          FROM trustlines t
+          JOIN assets a ON a.id = t.asset_id
+          WHERE t.account_id = $1 AND t.deleted_at IS NULL
+          ORDER BY a.asset_code NULLS FIRST, a.asset_issuer NULLS FIRST`,
+          [args.accountId]
+        );
+
+        return trustlines.map((trustline) => ({
+          assetType: trustline.asset_type,
+          assetCode: trustline.asset_code,
+          assetIssuer: trustline.asset_issuer,
+          balance: trustline.balance,
+          limit: trustline.limit,
+          buyingLiabilities: trustline.buying_liabilities,
+          sellingLiabilities: trustline.selling_liabilities,
+          isAuthorized: trustline.is_authorized ?? true,
+          lastModifiedLedger: trustline.last_modified_ledger,
+          sponsor: trustline.sponsor,
+        }));
+      }
+    ),
+
+    accountOperationStats: withResolverLogging(
+      'Query.accountOperationStats',
+      async (
+        parent: unknown,
+        args: { accountId: string },
+        _context: unknown,
+        _info: GraphQLResolveInfo
+      ) => {
+        ValidationService.validateAddress(args.accountId);
+
+        const row = await db.queryOne(
+          `SELECT
+            COUNT(*)::int AS total,
+            COUNT(*) FILTER (WHERE created_at >= NOW() - INTERVAL '24 hours')::int AS last_24h,
+            COUNT(*) FILTER (WHERE created_at >= NOW() - INTERVAL '7 days')::int AS last_7d,
+            COUNT(*) FILTER (WHERE created_at >= NOW() - INTERVAL '30 days')::int AS last_30d
+          FROM operations
+          WHERE source_account = $1 AND deleted_at IS NULL`,
+          [args.accountId]
+        );
+
+        return {
+          accountId: args.accountId,
+          total: row?.total ?? 0,
+          last24h: row?.last_24h ?? 0,
+          last7d: row?.last_7d ?? 0,
+          last30d: row?.last_30d ?? 0,
+        };
       }
     ),
 

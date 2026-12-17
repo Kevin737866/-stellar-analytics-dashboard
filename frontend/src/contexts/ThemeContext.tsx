@@ -5,6 +5,7 @@
  * - System theme detection
  * - localStorage persistence
  * - Theme toggle functionality
+ * - High contrast accessibility mode
  */
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
@@ -13,14 +14,18 @@ type Theme = "light" | "dark";
 interface ThemeContextType {
   theme: Theme;
   toggleTheme: () => void;
+  highContrast: boolean;
+  toggleHighContrast: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 const THEME_KEY = "stellar-analytics-theme";
+const HIGH_CONTRAST_KEY = "stellar-analytics-high-contrast";
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("light");
+  const [highContrast, setHighContrast] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -36,6 +41,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       setTheme(prefersDark ? "dark" : "light");
     }
+
+    const savedContrast = localStorage.getItem(HIGH_CONTRAST_KEY);
+    if (savedContrast !== null) {
+      setHighContrast(savedContrast === "true");
+    } else {
+      setHighContrast(window.matchMedia("(prefers-contrast: more)").matches);
+    }
   }, []);
 
   useEffect(() => {
@@ -47,6 +59,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     // Save to localStorage
     localStorage.setItem(THEME_KEY, theme);
   }, [theme, mounted]);
+
+  useEffect(() => {
+    if (!mounted) return;
+
+    document.documentElement.setAttribute("data-contrast", highContrast ? "high" : "normal");
+    localStorage.setItem(HIGH_CONTRAST_KEY, String(highContrast));
+  }, [highContrast, mounted]);
 
   // Listen for system theme changes
   useEffect(() => {
@@ -69,12 +88,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setTheme(prev => prev === "light" ? "dark" : "light");
   };
 
+  const toggleHighContrast = () => {
+    setHighContrast(prev => !prev);
+  };
+
   if (!mounted) {
     return null;
   }
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, toggleTheme, highContrast, toggleHighContrast }}>
       {children}
     </ThemeContext.Provider>
   );

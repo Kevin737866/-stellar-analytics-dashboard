@@ -100,6 +100,10 @@ const AssetFilterValidationSchema = z
 const AccountFilterValidationSchema = z
   .object({
     accountId: AddressSchema.optional(),
+    accountIdPrefix: z
+      .string()
+      .regex(/^G[A-Z2-7]{1,55}$/, 'Account ID prefix must start with G and use the base32 alphabet')
+      .optional(),
     minBalance: z.string().regex(/^\d+$/).optional(),
     maxBalance: z.string().regex(/^\d+$/).optional(),
     isActive: z.boolean().optional(),

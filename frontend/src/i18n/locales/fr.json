@@ -6,13 +6,16 @@
     "refreshing": "Actualisation…",
     "retry": "Réessayer",
     "switchToDarkMode": "Passer en mode sombre",
-    "switchToLightMode": "Passer en mode clair"
+    "switchToLightMode": "Passer en mode clair",
+    "enableHighContrast": "Enable high contrast",
+    "disableHighContrast": "Disable high contrast"
   },
   "tabs": {
     "dashboard": "Tableau de bord",
     "ledgers": "Registres",
     "transactions": "Transactions",
-    "comparison": "Comparaison de comptes"
+    "comparison": "Comparaison de comptes",
+    "accounts": "Comptes"
   },
   "errors": {
     "failedToLoad": "Échec du chargement des données du tableau de bord",
@@ -137,7 +140,8 @@
     "ledgers": "Registres",
     "transactions": "Transactions",
     "filtered": "Plage filtrée",
-    "comparison": "Comparaison de comptes"
+    "comparison": "Comparaison de comptes",
+    "accounts": "Comptes"
   },
   "layout": {
     "customize": "Personnaliser la disposition",
@@ -180,5 +184,93 @@
     "status": "Statut",
     "trustlines": "Lignes de confiance",
     "signers": "Signataires"
+  },
+  "onboarding": {
+    "startTour": "Take a tour",
+    "progress": "Step {{current}} of {{total}}",
+    "skip": "Skip tour",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "steps": {
+      "metrics": {
+        "title": "Network at a glance",
+        "body": "These cards summarise ledger, transaction, operation, and account activity for the selected network."
+      },
+      "tabs": {
+        "title": "Switch views",
+        "body": "Use these tabs to open ledgers, transactions, account comparison, or account search. Keyboard shortcuts Alt+1 to Alt+4 work too."
+      },
+      "transactions": {
+        "title": "Transaction volume",
+        "body": "Click a bar to drill into the transactions for that time window."
+      },
+      "network": {
+        "title": "Compare networks",
+        "body": "See how mainnet and testnet activity compare over the same period."
+      },
+      "accounts": {
+        "title": "Find an account",
+        "body": "Search by account ID or alias, then open a drill-down with balances, trustlines, operations, and recent transactions."
+      },
+      "appearance": {
+        "title": "Make it yours",
+        "body": "Change the theme, turn on high contrast, or switch language here. You can reopen this tour with the ? button."
+      }
+    }
+  },
+  "accountSearch": {
+    "title": "Account explorer",
+    "subtitle": "Search a Stellar account to see balances, trustlines, operations, and recent activity.",
+    "label": "Account ID or alias",
+    "placeholder": "G... or alias",
+    "viewAccount": "View account",
+    "recent": "Recently viewed",
+    "invalidAccountId": "Enter a valid Stellar account ID (56 characters starting with G).",
+    "noMatches": "No matching accounts found.",
+    "searching": "Searching accounts…",
+    "suggestions": "Account suggestions",
+    "useFullId": "Use this account ID"
+  },
+  "accountDetails": {
+    "title": "Account details",
+    "back": "Back to accounts",
+    "viewDetails": "View details",
+    "accountId": "Account ID",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyAccountId": "Copy account ID",
+    "loadError": "Could not load this account. It may not be indexed yet.",
+    "nativeBalance": "Native balance",
+    "trustlines": "Trustlines",
+    "authorizedCount": "{{count}} authorized",
+    "liabilities": "Buying / selling liabilities",
+    "buyingSellingHint": "XLM liabilities",
+    "lastModifiedLedger": "Last modified ledger",
+    "operationCounts": "Operation counts",
+    "total": "Total",
+    "last24h": "Last 24h",
+    "last7d": "Last 7d",
+    "last30d": "Last 30d",
+    "sectionError": "This section could not be loaded.",
+    "trustlineSummary": "Trustline summary",
+    "noTrustlines": "This account has no trustlines.",
+    "asset": "Asset",
+    "balance": "Balance",
+    "limit": "Limit",
+    "status": "Status",
+    "authorized": "Authorized",
+    "unauthorized": "Not authorized",
+    "recentTransactions": "Recent transactions",
+    "noTransactions": "No recent transactions found.",
+    "successful": "Successful",
+    "failed": "Failed",
+    "ledger": "Ledger",
+    "operations": "Operations",
+    "aliasLabel": "Local alias",
+    "aliasPlaceholder": "e.g. Treasury or name*example.com",
+    "saveAlias": "Save alias",
+    "aliasSaved": "Alias saved.",
+    "aliasHint": "Aliases are stored only in this browser and appear in account search."
   }
 }

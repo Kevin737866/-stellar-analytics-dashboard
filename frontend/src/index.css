@@ -61,6 +61,85 @@
   --color-progress-bg: #334155;
 }
 
+/*
+ * High contrast theme (issue #315).
+ *
+ * Overrides the shared colour tokens so text, cards, charts, and controls
+ * meet WCAG AAA contrast. It layers on top of both the light and dark
+ * palettes, and is toggled through `data-contrast="high"` on <html>.
+ */
+[data-contrast="high"] {
+  --color-text-primary: #000000;
+  --color-text-secondary: #1f2937;
+  --color-text-tertiary: #374151;
+  --color-text-disabled: #4b5563;
+  --color-background: #ffffff;
+  --color-card-background: #ffffff;
+  --color-card-border: #000000;
+  --color-border: #000000;
+  --color-primary: #0b3d91;
+  --color-primary-hover: #082e6b;
+  --color-primary-light: #1d4ed8;
+  --color-success: #065f46;
+  --color-warning: #7c2d12;
+  --color-error: #991b1b;
+  --color-error-bg: #fff1f2;
+  --color-error-border: #991b1b;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #7c2d12;
+  --color-warning-text: #7c2d12;
+  --color-input-bg: #ffffff;
+  --color-input-disabled: #e5e7eb;
+  --color-skeleton-start: #e5e7eb;
+  --color-skeleton-end: #d1d5db;
+  --color-skeleton: #d1d5db;
+  --color-progress-bg: #d1d5db;
+}
+
+[data-theme="dark"][data-contrast="high"] {
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #f3f4f6;
+  --color-text-tertiary: #e5e7eb;
+  --color-text-disabled: #d1d5db;
+  --color-background: #000000;
+  --color-card-background: #000000;
+  --color-card-border: #ffffff;
+  --color-border: #ffffff;
+  --color-primary: #93c5fd;
+  --color-primary-hover: #bfdbfe;
+  --color-primary-light: #60a5fa;
+  --color-success: #6ee7b7;
+  --color-warning: #fde68a;
+  --color-error: #fca5a5;
+  --color-error-bg: #450a0a;
+  --color-error-border: #fca5a5;
+  --color-warning-bg: #451a03;
+  --color-warning-border: #fde68a;
+  --color-warning-text: #fde68a;
+  --color-input-bg: #000000;
+  --color-input-disabled: #1f2937;
+  --color-skeleton-start: #1f2937;
+  --color-skeleton-end: #374151;
+  --color-skeleton: #374151;
+  --color-progress-bg: #374151;
+}
+
+[data-contrast="high"] .card {
+  border-width: 2px;
+}
+
+[data-contrast="high"] button,
+[data-contrast="high"] a,
+[data-contrast="high"] input,
+[data-contrast="high"] select {
+  font-weight: 600;
+}
+
+[data-contrast="high"] :focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 *,
 *::before,
 *::after {

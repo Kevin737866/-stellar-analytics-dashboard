@@ -4,6 +4,7 @@ interface KeyboardShortcutsProps {
   onDashboard: () => void;
   onLedgers: () => void;
   onTransactions: () => void;
+  onAccounts?: () => void;
   onRefresh: () => void;
   onToggleTheme: () => void;
 }
@@ -12,6 +13,7 @@ export function useKeyboardShortcuts({
   onDashboard,
   onLedgers,
   onTransactions,
+  onAccounts,
   onRefresh,
   onToggleTheme,
 }: KeyboardShortcutsProps) {
@@ -38,6 +40,9 @@ export function useKeyboardShortcuts({
         } else if (e.key === '3') {
           e.preventDefault();
           onTransactions();
+        } else if (e.key === '4') {
+          e.preventDefault();
+          onAccounts?.();
         } else if (e.key.toLowerCase() === 'r') {
           e.preventDefault();
           onRefresh();
@@ -52,5 +57,5 @@ export function useKeyboardShortcuts({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [onDashboard, onLedgers, onTransactions, onRefresh, onToggleTheme]);
+  }, [onDashboard, onLedgers, onTransactions, onAccounts, onRefresh, onToggleTheme]);
 }
