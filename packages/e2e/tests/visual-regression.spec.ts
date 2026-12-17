@@ -474,3 +474,64 @@ test.describe('Visual Regression — Layout', () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------
+// NetworkComparisonChart component snapshots (#327)
+// ---------------------------------------------------------------------------
+
+test.describe('Visual Regression — NetworkComparisonChart', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockGraphQL(page);
+    await page.goto('/');
+    await waitForStable(page);
+  });
+
+  test('NetworkComparisonChart — default state', async ({ page }) => {
+    const chartCard = page
+      .locator('div', { has: page.locator('h3', { hasText: /Network Comparison/i }) })
+      .first();
+
+    if (await chartCard.isVisible({ timeout: 2000 }).catch(() => false)) {
+      await chartCard.scrollIntoViewIfNeeded();
+      await waitForStable(page);
+      await expect(chartCard).toHaveScreenshot('network-comparison-chart-default.png', SNAP_OPTS);
+    } else {
+      test.skip();
+    }
+  });
+
+  test('NetworkComparisonChart — metric selector switched', async ({ page }) => {
+    const chartCard = page
+      .locator('div', { has: page.locator('h3', { hasText: /Network Comparison/i }) })
+      .first();
+
+    if (await chartCard.isVisible({ timeout: 2000 }).catch(() => false)) {
+      const metricSelect = chartCard.locator('select').first();
+      if (await metricSelect.isVisible({ timeout: 1000 }).catch(() => false)) {
+        await metricSelect.selectOption('successRate');
+        await waitForStable(page);
+      }
+      await chartCard.scrollIntoViewIfNeeded();
+      await expect(chartCard).toHaveScreenshot('network-comparison-chart-success-rate.png', SNAP_OPTS);
+    } else {
+      test.skip();
+    }
+  });
+
+  test('NetworkComparisonChart — dark mode', async ({ page }) => {
+    await enableDarkMode(page);
+    await waitForStable(page);
+
+    const chartCard = page
+      .locator('div', { has: page.locator('h3', { hasText: /Network Comparison/i }) })
+      .first();
+
+    if (await chartCard.isVisible({ timeout: 2000 }).catch(() => false)) {
+      await chartCard.scrollIntoViewIfNeeded();
+      await waitForStable(page);
+      await expect(chartCard).toHaveScreenshot('network-comparison-chart-dark.png', SNAP_OPTS);
+    } else {
+      test.skip();
+    }
+  });
+});
