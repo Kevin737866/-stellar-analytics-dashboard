@@ -20,7 +20,19 @@
   "errors": {
     "failedToLoad": "Fehler beim Laden der Dashboard-Daten",
     "couldNotRefresh": "Daten konnten nicht aktualisiert werden",
-    "exportFailed": "Export fehlgeschlagen. Bitte versuchen Sie es erneut."
+    "exportFailed": "Export fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "transientTitle": "Verbindungsproblem",
+    "transientBody": "Das Dashboard konnte die Analyse-API nicht erreichen. Die angezeigten Werte sind möglicherweise veraltet.",
+    "transientStep1": "Prüfen Sie, ob Sie noch mit dem Internet verbunden sind.",
+    "transientStep2": "Warten Sie einige Sekunden und versuchen Sie es erneut – die API startet möglicherweise neu.",
+    "rateLimitStep": "Warten Sie etwa eine Minute, bevor Sie es erneut versuchen – es wurden zu viele Anfragen gesendet.",
+    "transientStep3": "Wenn der Fehler bleibt, prüfen Sie die API-Statusanzeige, bevor Sie die Seite neu laden.",
+    "permanentTitle": "Anfrage abgelehnt",
+    "permanentBody": "Die Analyse-API hat diese Anfrage abgelehnt; ein erneuter Versuch hilft nicht.",
+    "permanentStep1": "Laden Sie die Seite neu, um eine neue Sitzung zu starten.",
+    "permanentStep2": "Wenn es weiterhin fehlschlägt, senden Sie die obige Meldung an den Dashboard-Administrator.",
+    "recoveryHeading": "So kommen Sie weiter",
+    "retrying": "Neuer Versuch…"
   },
   "metrics": {
     "totalLedgers": "Gesamte Hauptbücher",

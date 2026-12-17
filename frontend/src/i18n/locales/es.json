@@ -20,7 +20,19 @@
   "errors": {
     "failedToLoad": "Error al cargar datos del panel",
     "couldNotRefresh": "No se pudieron actualizar los datos",
-    "exportFailed": "Error al exportar. Por favor, inténtelo de nuevo."
+    "exportFailed": "Error al exportar. Por favor, inténtelo de nuevo.",
+    "transientTitle": "Problema de conexión",
+    "transientBody": "El panel no pudo comunicarse con la API de analíticas. Las cifras mostradas pueden estar desactualizadas.",
+    "transientStep1": "Compruebe que sigue conectado a Internet.",
+    "transientStep2": "Espere unos segundos y vuelva a intentarlo: la API puede estar reiniciándose.",
+    "rateLimitStep": "Espere aproximadamente un minuto antes de reintentar: se enviaron demasiadas solicitudes.",
+    "transientStep3": "Si el fallo continúa, revise el indicador de estado de la API antes de recargar la página.",
+    "permanentTitle": "Solicitud rechazada",
+    "permanentBody": "La API de analíticas rechazó esta solicitud, por lo que reintentar no ayudará.",
+    "permanentStep1": "Recargue la página para iniciar una sesión nueva.",
+    "permanentStep2": "Si el problema persiste, envíe el mensaje anterior al administrador del panel.",
+    "recoveryHeading": "Cómo recuperarse",
+    "retrying": "Reintentando…"
   },
   "metrics": {
     "totalLedgers": "Total de Libros",

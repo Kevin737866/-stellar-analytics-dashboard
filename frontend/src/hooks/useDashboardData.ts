@@ -35,21 +35,6 @@ export interface UseDashboardDataResult {
   retry: () => void;
 }
 
-const FALLBACK: DashboardStats = {
-  network: "testnet",
-  totalLedgers: 0,
-  totalTransactions: 0,
-  totalOperations: 0,
-  totalAccounts: 0,
-  totalAssets: 0,
-  activeAccounts24h: 0,
-  volume24h: "0",
-  averageFee24h: 0,
-  successRate24h: 0,
-  latestLedger: null,
-  latestLedgerTime: null,
-};
-
 export function useDashboardData(): UseDashboardDataResult {
   const { data, loading, error, refetch } = useQuery(STATS_QUERY, {
     // Poll every 30 s as a fallback so the dashboard stays fresh even if the
@@ -86,7 +71,9 @@ export function useDashboardData(): UseDashboardDataResult {
     : null;
 
   return {
-    data: mapped ?? (loading ? null : FALLBACK),
+    // `null` means "no data yet" so callers can distinguish a first-load
+    // failure from a failed background refresh with usable stale data.
+    data: mapped,
     loading,
     error: error ?? null,
     retry: () => refetch(),

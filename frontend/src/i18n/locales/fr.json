@@ -20,7 +20,19 @@
   "errors": {
     "failedToLoad": "Échec du chargement des données du tableau de bord",
     "couldNotRefresh": "Impossible d'actualiser les données",
-    "exportFailed": "Échec de l'exportation. Veuillez réessayer."
+    "exportFailed": "Échec de l'exportation. Veuillez réessayer.",
+    "transientTitle": "Problème de connexion",
+    "transientBody": "Le tableau de bord n'a pas pu joindre l'API d'analyse. Les chiffres affichés peuvent être obsolètes.",
+    "transientStep1": "Vérifiez que vous êtes toujours connecté à Internet.",
+    "transientStep2": "Attendez quelques secondes, puis réessayez : l'API redémarre peut-être.",
+    "rateLimitStep": "Attendez environ une minute avant de réessayer : trop de requêtes ont été envoyées.",
+    "transientStep3": "Si l'échec persiste, consultez l'indicateur d'état de l'API avant de recharger la page.",
+    "permanentTitle": "Requête refusée",
+    "permanentBody": "L'API d'analyse a refusé cette requête : réessayer ne changera rien.",
+    "permanentStep1": "Rechargez la page pour démarrer une nouvelle session.",
+    "permanentStep2": "Si le problème persiste, transmettez le message ci-dessus à l'administrateur du tableau de bord.",
+    "recoveryHeading": "Comment récupérer",
+    "retrying": "Nouvelle tentative…"
   },
   "metrics": {
     "totalLedgers": "Total des Registres",

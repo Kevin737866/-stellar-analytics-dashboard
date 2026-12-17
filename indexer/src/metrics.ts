@@ -76,6 +76,12 @@ export const queue_latency_seconds = new Histogram({
   registers: [registry],
 });
 
+export const duplicate_records_skipped_total = new Counter({
+  name: 'duplicate_records_skipped_total',
+  help: 'Total number of duplicate records skipped during ingestion',
+  labelNames: ['kind'],
+  registers: [registry],
+});
 export const db_operation_duration_seconds = new Histogram({
   name: "indexer_db_operation_duration_seconds",
   help: "Duration of database operations in seconds",
