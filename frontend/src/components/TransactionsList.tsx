@@ -20,6 +20,7 @@ import { TableRowSkeleton } from './Skeleton';
 import { EmptyState } from './EmptyState';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TransactionDetailModal } from './TransactionDetailModal';
 
 interface TransactionEdge {
   cursor: string;
@@ -48,9 +49,15 @@ export interface TransactionsListProps {
   initialTimeRange?: { startTime: string; endTime: string } | null;
   /** Called when the user clears the active drill-down time range. */
   onClearTimeRange?: () => void;
+  /** Called when the user follows an account link from the detail modal. */
+  onAccountClick?: (account: string) => void;
 }
 
-export function TransactionsList({ initialTimeRange, onClearTimeRange }: TransactionsListProps = {}) {
+export function TransactionsList({
+  initialTimeRange,
+  onClearTimeRange,
+  onAccountClick,
+}: TransactionsListProps = {}) {
   const { t, i18n } = useTranslation();
   const { data: freshnessData } = useDataFreshness();
   const [pageSize, setPageSize] = useState(25);
@@ -59,6 +66,7 @@ export function TransactionsList({ initialTimeRange, onClearTimeRange }: Transac
   const [filter, setFilter] = useState<TransactionFilterState>({});
   const [timeRange, setTimeRange] = useState<TransactionTimeRangeState>({});
   const [search, setSearch] = useState('');
+  const [selectedHash, setSelectedHash] = useState<string | null>(null);
 
   const { data, loading, error, refetch } = useQuery<TransactionsData>(TRANSACTIONS_QUERY, {
     variables: {
@@ -313,8 +321,19 @@ export function TransactionsList({ initialTimeRange, onClearTimeRange }: Transac
                 {transactions.map((tx) => (
                   <tr
                     key={tx.id}
+                    tabIndex={0}
+                    aria-label={t('transactions.detail.openRow', { hash: tx.hash })}
+                    title={t('transactions.detail.viewDetails')}
+                    onClick={() => setSelectedHash(tx.hash)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        setSelectedHash(tx.hash);
+                      }
+                    }}
                     style={{
                       borderBottom: '1px solid var(--color-border-light)',
+                      cursor: 'pointer',
                     }}
                   >
                     <td style={{ padding: '8px', fontFamily: 'monospace' }}>
@@ -369,6 +388,19 @@ export function TransactionsList({ initialTimeRange, onClearTimeRange }: Transac
           />
         </>
       )}
+
+      <TransactionDetailModal
+        hash={selectedHash}
+        onClose={() => setSelectedHash(null)}
+        onAccountClick={
+          onAccountClick
+            ? (account) => {
+                setSelectedHash(null);
+                onAccountClick(account);
+              }
+            : undefined
+        }
+      />
     </section>
   );
 }

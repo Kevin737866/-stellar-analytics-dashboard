@@ -218,3 +218,30 @@ export const ACCOUNT_SUGGESTIONS_QUERY = gql`
     }
   }
 `;
+
+export const TRANSACTION_DETAIL_QUERY = gql`
+  query GetTransactionDetail($hash: String!) {
+    transaction(hash: $hash) {
+      id
+      hash
+      successful
+      ledger
+      createdAt
+      sourceAccount
+      feeAccount
+      feeCharged
+      maxFee
+      operationCount
+      memoType
+      memo
+      operations {
+        id
+        type
+        sourceAccount
+        operationIndex
+        createdAt
+        details
+      }
+    }
+  }
+`;
