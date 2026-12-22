@@ -54,6 +54,9 @@ pnpm test:e2e:webkit
 
 # Generate test code (codegen)
 pnpm test:e2e:codegen
+
+# Report test duration trends from the last JUnit run
+pnpm --filter @stellar-analytics/e2e report:durations
 ```
 
 ## Project Structure
@@ -76,6 +79,10 @@ packages/e2e/
 │   ├── visual-regression.spec.ts # Visual regression tests
 │   ├── failure-metadata.spec.ts  # Browser failure metadata tests
 │   └── api-timeout-recovery.spec.ts # API timeout recovery tests
+├── scripts/
+│   ├── check-api-contract.mjs     # API contract gate before browsers
+│   ├── check-visual-baselines.mjs # Visual baseline inventory check
+│   └── report-duration-trends.mjs # Duration trend report from JUnit XML
 ├── package.json
 ├── tsconfig.json
 └── README.md
@@ -281,8 +288,41 @@ open packages/e2e/playwright-report/index.html
 
 - JUnit XML reports in artifacts
 - HTML reports in artifacts
+- Duration trend reports in artifacts (see below)
 - GitHub PR comments with summary
 - GitHub Checks integration
+
+### Test duration trends
+
+<!-- e2e-duration-trends: report:durations -->
+
+Playwright writes `packages/e2e/test-results/junit.xml` on every run. Generate
+and inspect a duration trend report from that file with:
+
+```bash
+pnpm --filter @stellar-analytics/e2e report:durations
+```
+
+The reporter script (`scripts/report-duration-trends.mjs`) parses the JUnit XML
+and compares each test with up to `--window` previous runs (default 5):
+
+| File | Purpose |
+|------|---------|
+| `reports/duration-history.json` | Last `--max-history` runs (default 20); kept outside `test-results/` because Playwright clears that directory when a new run starts |
+| `reports/duration-trends.md` | Summary, recent runs, regressions, slowest tests, and all test durations |
+| `reports/duration-trends.json` | Machine-readable summary for tooling and PR comments |
+
+A test is marked `slower` (a regression) when its duration is at least
+`--threshold` percent (default 20%) above its rolling average. The first
+recorded run is a baseline. Skipped tests are counted in totals but are not
+trended. Use `--input`, `--history`, `--output`, `--json`, `--threshold`,
+`--window`, `--max-history`, `--label`, or `--timestamp` to override defaults.
+
+The `e2e-tests.yml` and `ci.yml` workflows restore history from the Actions
+cache, run `report:durations` after the E2E tests even when they fail, save
+history on `main` only, and upload `packages/e2e/reports/` with the existing
+`e2e-test-results` artifact (14-day retention). PR comments include the total
+duration and any slow-test count. A cold cache starts a new baseline.
 
 ### Browser failure metadata
 
@@ -449,6 +489,7 @@ For issues or questions:
 3. Check GitHub issues
 4. Run tests with `--debug` flag
 5. Use `playwright codegen` to explore selectors
+6. Run `pnpm --filter @stellar-analytics/e2e report:durations` after a run to inspect duration trends
 
 ## Performance Guidelines
 

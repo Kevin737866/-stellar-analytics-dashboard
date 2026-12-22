@@ -38,6 +38,9 @@ pnpm test:e2e:debug -- auth.spec.ts
 # View test report
 pnpm --filter @stellar-analytics/e2e exec playwright show-report
 
+# Report test duration trends
+pnpm --filter @stellar-analytics/e2e report:durations
+
 # Record new test
 pnpm test:e2e:codegen
 ```
@@ -77,6 +80,7 @@ test.describe('Feature Name', () => {
 | `tests/fixtures/failure-metadata.ts` | Attaches browser context to failed tests |
 | `tests/api-timeout-recovery.spec.ts` | API timeout recovery tests |
 | `tests/fixtures/network-timeout.ts` | Simulates GraphQL timeouts in the browser |
+| `scripts/report-duration-trends.mjs` | Reports test duration trends from JUnit XML |
 | `VISUAL_BASELINES.md` | Visual baseline retention policy |
 
 **77 Playwright tests** across 10 spec files — see the [test inventory](./E2E_TESTING_GUIDE.md#test-inventory) in `E2E_TESTING_GUIDE.md`.
@@ -92,6 +96,7 @@ test.describe('Feature Name', () => {
 ✅ **Authentication**: Automatic login fixture
 ✅ **Performance**: Page load timing
 ✅ **Responsive design**: Multiple viewports
+✅ **Duration trends**: Regression reports from run history
 
 ## Debugging
 
@@ -122,6 +127,7 @@ Tests run automatically:
 - ✅ On push to main/develop
 - ✅ Nightly cross-browser testing
 - ✅ Generates reports and comments on PRs
+- ✅ Reports test duration trends and saves reports with artifacts
 
 ## Troubleshooting
 

@@ -3,6 +3,7 @@
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+/reports/
 
 # Dependencies
 node_modules/
