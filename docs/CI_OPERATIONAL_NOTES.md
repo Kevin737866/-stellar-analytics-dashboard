@@ -38,6 +38,7 @@ The main CI workflow runs on every push and pull request to `main` and `develop`
 - **Ports**: 5432 (PostgreSQL), 6379 (Redis)
 - **Quarantined tests**: Skipped automatically (flaky tests are excluded)
 - **API contract gate**: `pnpm --filter @stellar-analytics/e2e check:contract` runs after install and **before** Playwright browser download (see `packages/e2e/scripts/check-api-contract.mjs`)
+- **Duration trends**: `pnpm --filter @stellar-analytics/e2e report:durations` runs after the E2E tests (even on failure), compares `test-results/junit.xml` with cached history in `packages/e2e/reports/duration-history.json`, and writes `reports/duration-trends.md` / `reports/duration-trends.json`. History uses the `e2e-duration-history-<branch>-<run_id>` Actions cache key and is saved on `main` only; PR runs restore from their branch or `main`. The reports are uploaded with the `e2e-test-results` artifact.
 
 #### Deployment Smoke Tests Job
 - Verifies the deployed application is functional
@@ -118,6 +119,9 @@ pnpm --filter @stellar-analytics/indexer test:migrations
 
 ```bash
 pnpm --filter @stellar-analytics/e2e test:ci
+
+# Report duration trends from the JUnit output produced above
+pnpm --filter @stellar-analytics/e2e report:durations
 ```
 
 ### Smoke Tests
@@ -283,8 +287,10 @@ PR / Push → Container Vulnerability Scan Workflow
 
 ### E2E Test Results
 - **Name**: `e2e-test-results`
-- **Path**: `packages/e2e/test-results/`, `packages/e2e/playwright-report/`
+- **Path**: `packages/e2e/test-results/`, `packages/e2e/playwright-report/`, `packages/e2e/reports/`
+- **Contents**: JUnit/HTML reports, `duration-trends.md`, `duration-trends.json`, `duration-history.json`
 - **Retention**: 14 days
+- **Note**: `duration-history.json` is also persisted between runs through the `e2e-duration-history-<branch>-<run_id>` Actions cache; a cold cache creates a new baseline.
 
 ### Smoke Test Results
 - **Name**: `smoke-test-results-${run_id}`
@@ -353,6 +359,7 @@ The main CI workflow runs on every push and pull request to `main` and `develop`
 - **Ports**: 5432 (PostgreSQL), 6379 (Redis)
 - **Quarantined tests**: Skipped automatically (flaky tests are excluded)
 - **API contract gate**: `pnpm --filter @stellar-analytics/e2e check:contract` runs after install and **before** Playwright browser download (see `packages/e2e/scripts/check-api-contract.mjs`)
+- **Duration trends**: `pnpm --filter @stellar-analytics/e2e report:durations` runs after the E2E tests (even on failure), compares `test-results/junit.xml` with cached history in `packages/e2e/reports/duration-history.json`, and writes `reports/duration-trends.md` / `reports/duration-trends.json`. History uses the `e2e-duration-history-<branch>-<run_id>` Actions cache key and is saved on `main` only; PR runs restore from their branch or `main`. The reports are uploaded with the `e2e-test-results` artifact.
 
 #### Deployment Smoke Tests Job
 - Verifies the deployed application is functional
@@ -433,6 +440,9 @@ pnpm --filter @stellar-analytics/indexer test:migrations
 
 ```bash
 pnpm --filter @stellar-analytics/e2e test:ci
+
+# Report duration trends from the JUnit output produced above
+pnpm --filter @stellar-analytics/e2e report:durations
 ```
 
 ### Smoke Tests
@@ -598,8 +608,10 @@ PR / Push → Container Vulnerability Scan Workflow
 
 ### E2E Test Results
 - **Name**: `e2e-test-results`
-- **Path**: `packages/e2e/test-results/`, `packages/e2e/playwright-report/`
+- **Path**: `packages/e2e/test-results/`, `packages/e2e/playwright-report/`, `packages/e2e/reports/`
+- **Contents**: JUnit/HTML reports, `duration-trends.md`, `duration-trends.json`, `duration-history.json`
 - **Retention**: 14 days
+- **Note**: `duration-history.json` is also persisted between runs through the `e2e-duration-history-<branch>-<run_id>` Actions cache; a cold cache creates a new baseline.
 
 ### Smoke Test Results
 - **Name**: `smoke-test-results-${run_id}`

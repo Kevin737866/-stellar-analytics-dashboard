@@ -297,6 +297,7 @@ You'll know it's working when:
    - Save test runs over time
    - Track flaky tests
    - Monitor performance
+   - Run `pnpm --filter @stellar-analytics/e2e report:durations` for duration trends
 
 ## 🎓 Learning Resources
 
