@@ -16,6 +16,7 @@ describe('Chart metric label localization (#440)', () => {
     expect(chartMetricLabelKey('transactionCount')).toBe('chart.metrics.transactionCount');
     expect(chartMetricLabelKey('operationCount')).toBe('chart.metrics.operationCount');
     expect(chartMetricLabelKey('averageFee')).toBe('chart.metrics.averageFee');
+    expect(chartMetricLabelKey('averageCloseTime')).toBe('chart.metrics.averageCloseTime');
     expect(chartMetricLabelKey('successRate')).toBe('chart.metrics.successRate');
   });
 

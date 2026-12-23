@@ -1,5 +1,6 @@
 import { transactionResolvers } from './transactions';
 import { db } from '../database/connection';
+import { encodeCursor } from '../utils/pagination';
 
 jest.mock('../database/connection', () => ({
   db: {
@@ -18,6 +19,36 @@ jest.mock('../database/connection', () => ({
 }));
 
 const mockDb = db as jest.Mocked<typeof db>;
+
+function makeTxRow(id: string, createdAt: string) {
+  return {
+    id,
+    paging_token: `token-${id}`,
+    successful: true,
+    hash: `hash-${id}`,
+    ledger_sequence: 100,
+    created_at: createdAt,
+    source_account: `GABC${id}`,
+    source_account_sequence: id,
+    fee_account: null,
+    fee_charged: 100,
+    max_fee: 200,
+    operation_count: 1,
+    envelope_xdr: '',
+    result_xdr: '',
+    result_meta_xdr: '',
+    fee_meta_xdr: '',
+    memo_type: 'none',
+    memo: null,
+    signatures: [],
+    valid_after: null,
+    valid_before: null,
+    fee_bump_transaction: false,
+    inner_transaction_hash: null,
+    inner_transaction_signatures: null,
+    updated_at: createdAt,
+  };
+}
 
 describe('Transaction Resolvers', () => {
   beforeEach(() => {
@@ -158,6 +189,60 @@ describe('Transaction Resolvers', () => {
       expect(result.edges).toHaveLength(5);
       expect(result.totalCount).toBe(50);
     });
+
+    it('supports backward cursor pagination with last', async () => {
+      mockDb.cacheGet.mockResolvedValue(null);
+      mockDb.query.mockResolvedValue([
+        makeTxRow('7', '2026-01-01T00:00:07.000Z'),
+        makeTxRow('8', '2026-01-01T00:00:08.000Z'),
+        makeTxRow('9', '2026-01-01T00:00:09.000Z'),
+      ]);
+      mockDb.queryOne.mockResolvedValue({ total: '20' });
+
+      const result = await transactionResolvers.Query.transactions(
+        null,
+        { pagination: { last: 2 } },
+        {} as any,
+        {} as any
+      );
+
+      expect(result.edges.map((edge) => edge.node.id)).toEqual(['8', '7']);
+      expect(result.pageInfo.hasNextPage).toBe(false);
+      expect(result.pageInfo.hasPreviousPage).toBe(true);
+      const queryCall = (mockDb.query as jest.Mock).mock.calls[0][0];
+      expect(queryCall).toContain('ORDER BY created_at ASC, id ASC');
+    });
+
+    it('includes cursors in cache keys and returns previous metadata for after cursors', async () => {
+      mockDb.cacheGet.mockResolvedValue(null);
+      const after = encodeCursor(
+        JSON.stringify({ createdAt: '2026-01-01T00:00:10.000Z', id: '10' })
+      );
+      mockDb.query.mockResolvedValue([
+        makeTxRow('9', '2026-01-01T00:00:09.000Z'),
+        makeTxRow('8', '2026-01-01T00:00:08.000Z'),
+        makeTxRow('7', '2026-01-01T00:00:07.000Z'),
+      ]);
+      mockDb.queryOne.mockResolvedValue({ total: '100' });
+
+      const result = await transactionResolvers.Query.transactions(
+        null,
+        { pagination: { first: 2, after } },
+        {} as any,
+        {} as any
+      );
+
+      expect(result.edges).toHaveLength(2);
+      expect(result.pageInfo.hasPreviousPage).toBe(true);
+      expect(result.pageInfo.hasNextPage).toBe(true);
+      expect(result.pageInfo.startCursor).not.toBeNull();
+      expect(result.pageInfo.endCursor).not.toBeNull();
+      const cacheKey = mockDb.cacheGet.mock.calls[0][0];
+      expect(cacheKey).toContain('pagination');
+      expect(cacheKey).toContain(after);
+      const queryCall = (mockDb.query as jest.Mock).mock.calls[0][0];
+      expect(queryCall).toContain('(created_at, id) <');
+    });
   });
 
   describe('Query.transaction', () => {
@@ -277,6 +362,114 @@ describe('Transaction Resolvers', () => {
           {} as any
         )
       ).rejects.toThrow();
+    });
+  });
+
+  describe('Transaction fee breakdown (#305)', () => {
+    it('maps base fee, fee charged, and fee bump details from transaction rows', async () => {
+      mockDb.cacheGet.mockResolvedValue(null);
+      mockDb.queryOne.mockResolvedValue({
+        ...makeTxRow('fee-1', '2026-01-01T00:00:00.000Z'),
+        hash: 'feehash',
+        ledger_sequence: 200,
+        fee_account: 'GFEEACCOUNT',
+        fee_charged: 300,
+        max_fee: 500,
+        signatures: JSON.stringify(['sig-1']),
+        fee_bump_transaction: true,
+        inner_transaction_hash: 'innerhash',
+        inner_transaction_signatures: JSON.stringify(['inner-sig']),
+        base_fee: 100,
+      });
+
+      const result = await transactionResolvers.Query.transaction(
+        null,
+        { hash: 'feehash' },
+        {} as any,
+        {} as any
+      );
+
+      expect(result).toMatchObject({
+        id: 'fee-1',
+        hash: 'feehash',
+        ledger: 200,
+        baseFee: 100,
+        feeCharged: 300,
+        maxFee: 500,
+        feeBumpTransaction: true,
+        feeBreakdown: {
+          baseFee: 100,
+          feeCharged: 300,
+          maxFee: 500,
+          feeBumped: true,
+          feeBump: {
+            feeAccount: 'GFEEACCOUNT',
+            feeCharged: 300,
+            maxFee: 500,
+            innerTransactionHash: 'innerhash',
+            innerTransactionSignatures: ['inner-sig'],
+          },
+        },
+        feeBumpDetails: {
+          feeAccount: 'GFEEACCOUNT',
+          feeCharged: 300,
+          maxFee: 500,
+          innerTransactionHash: 'innerhash',
+          innerTransactionSignatures: ['inner-sig'],
+        },
+      });
+    });
+
+    it('resolves the base fee through the ledger loader when not selected', async () => {
+      const ledgerLoader = {
+        load: jest.fn().mockResolvedValue({ baseFeeInStroops: 100 }),
+      };
+
+      const result = await transactionResolvers.Transaction.feeBreakdown(
+        {
+          ledger: 200,
+          feeCharged: 250,
+          maxFee: 400,
+          feeBumpTransaction: true,
+          feeAccount: 'GFEEACCOUNT',
+        },
+        {},
+        { loaders: { ledgerLoader } } as any,
+        {} as any
+      );
+
+      expect(ledgerLoader.load).toHaveBeenCalledWith(200);
+      expect(result).toEqual({
+        baseFee: 100,
+        feeCharged: 250,
+        maxFee: 400,
+        feeBumped: true,
+        feeBump: {
+          feeAccount: 'GFEEACCOUNT',
+          feeCharged: 250,
+          maxFee: 400,
+          innerTransactionHash: null,
+          innerTransactionSignatures: [],
+        },
+      });
+    });
+
+    it('loads the inner transaction for fee-bump transactions', async () => {
+      const transactionLoader = {
+        load: jest.fn().mockResolvedValue(
+          makeTxRow('inner-1', '2026-01-01T00:00:00.000Z')
+        ),
+      };
+
+      const result = await transactionResolvers.Transaction.innerTransaction(
+        { innerTransactionHash: 'innerhash' },
+        {},
+        { loaders: { transactionLoader } } as any,
+        {} as any
+      );
+
+      expect(transactionLoader.load).toHaveBeenCalledWith('innerhash');
+      expect(result).toMatchObject({ id: 'inner-1', hash: 'hash-inner-1', ledger: 100 });
     });
   });
 

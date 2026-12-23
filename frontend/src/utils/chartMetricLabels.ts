@@ -6,12 +6,14 @@ export type ChartMetricType =
   | 'transactionCount'
   | 'operationCount'
   | 'averageFee'
+  | 'averageCloseTime'
   | 'successRate';
 
 export const CHART_METRIC_LABEL_KEYS: Record<ChartMetricType, string> = {
   transactionCount: 'chart.metrics.transactionCount',
   operationCount: 'chart.metrics.operationCount',
   averageFee: 'chart.metrics.averageFee',
+  averageCloseTime: 'chart.metrics.averageCloseTime',
   successRate: 'chart.metrics.successRate',
 };
 

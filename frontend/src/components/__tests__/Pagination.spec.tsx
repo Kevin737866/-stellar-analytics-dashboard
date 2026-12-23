@@ -4,9 +4,21 @@ import '@testing-library/jest-dom/vitest';
 import { Pagination, type PaginationProps } from '../Pagination';
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
+  useTranslation: () => {
+    const messages: Record<string, string> = {
+      'pagination.showing': 'Showing {{current}} of {{total}}',
+      'pagination.pageOf': 'Page {{current}} of {{total}}',
+    };
+    return {
+      t: (key: string, options?: Record<string, unknown>) => {
+        const template = messages[key] ?? key;
+        if (!options) return template;
+        return template.replace(/{{(\w+)}}/g, (_, name: string) =>
+          String(options[name] ?? '')
+        );
+      },
+    };
+  },
 }));
 
 describe('Pagination', () => {
@@ -46,21 +58,28 @@ describe('Pagination', () => {
   function createProps(overrides: Partial<PaginationProps> = {}): PaginationProps {
     return {
       totalCount: 100,
-      pageInfo: { hasNextPage: true, endCursor: 'cursor-1' },
+      pageInfo: {
+        hasNextPage: true,
+        hasPreviousPage: false,
+        startCursor: 'cursor-1',
+        endCursor: 'cursor-1',
+      },
       pageSize: 10,
       onPageSizeChange: vi.fn(),
       onLoadNext: vi.fn(),
       onLoadPrevious: vi.fn(),
       currentCursor: null,
       previousCursors: [],
+      onGoToPage: vi.fn(),
       ...overrides,
     };
   }
 
-  it('displays item summary and page size options', () => {
+  it('displays item summary, page indicator, and page size options', () => {
     render(<Pagination {...createProps()} />);
 
     expect(screen.getByText('Showing 10 of 100')).toBeInTheDocument();
+    expect(screen.getByText('Page 1 of 10')).toBeInTheDocument();
     const select = screen.getByRole('combobox');
     expect(select).toHaveValue('10');
     expect(screen.getByRole('option', { name: '10' })).toBeInTheDocument();
@@ -77,14 +96,30 @@ describe('Pagination', () => {
     expect(props.onPageSizeChange).toHaveBeenCalledWith(25);
   });
 
-  it('disables Previous on page 1 and enables it on subsequent pages', () => {
-    const firstPageProps = createProps({ previousCursors: [] });
+  it('uses PageInfo.hasPreviousPage to enable and disable Previous', () => {
+    const firstPageProps = createProps({
+      previousCursors: [],
+      pageInfo: {
+        hasNextPage: true,
+        hasPreviousPage: false,
+        startCursor: 'cursor-1',
+        endCursor: 'cursor-1',
+      },
+    });
     const { rerender } = render(<Pagination {...firstPageProps} />);
 
     const prevButton = screen.getByRole('button', { name: 'pagination.previous' });
     expect(prevButton).toBeDisabled();
 
-    const secondPageProps = createProps({ previousCursors: ['cursor-0'] });
+    const secondPageProps = createProps({
+      previousCursors: [''],
+      pageInfo: {
+        hasNextPage: true,
+        hasPreviousPage: true,
+        startCursor: 'cursor-2',
+        endCursor: 'cursor-2',
+      },
+    });
     rerender(<Pagination {...secondPageProps} />);
 
     const enabledPrev = screen.getByRole('button', { name: 'pagination.previous' });
@@ -93,9 +128,14 @@ describe('Pagination', () => {
     expect(secondPageProps.onLoadPrevious).toHaveBeenCalledTimes(1);
   });
 
-  it('calls onLoadNext with endCursor when Next is clicked and disables when hasNextPage is false', () => {
+  it('calls onLoadNext with endCursor and disables Next without a usable cursor', () => {
     const props = createProps({
-      pageInfo: { hasNextPage: true, endCursor: 'cursor-next' },
+      pageInfo: {
+        hasNextPage: true,
+        hasPreviousPage: false,
+        startCursor: 'cursor-1',
+        endCursor: 'cursor-next',
+      },
     });
     const { rerender } = render(<Pagination {...props} />);
 
@@ -107,26 +147,71 @@ describe('Pagination', () => {
     rerender(
       <Pagination
         {...createProps({
-          pageInfo: { hasNextPage: false, endCursor: null },
+          pageInfo: {
+            hasNextPage: false,
+            hasPreviousPage: true,
+            startCursor: null,
+            endCursor: null,
+          },
+        })}
+      />
+    );
+    expect(screen.getByRole('button', { name: 'pagination.next' })).toBeDisabled();
+
+    rerender(
+      <Pagination
+        {...createProps({
+          pageInfo: {
+            hasNextPage: true,
+            hasPreviousPage: true,
+            startCursor: null,
+            endCursor: null,
+          },
         })}
       />
     );
     expect(screen.getByRole('button', { name: 'pagination.next' })).toBeDisabled();
   });
 
-  it('renders bounded page number buttons and disables the active page', () => {
-    render(<Pagination {...createProps({ totalCount: 100, pageSize: 10, previousCursors: ['c1'] })} />);
+  it('enables page numbers only for reachable cursor-paginated pages', () => {
+    const props = createProps({
+      totalCount: 100,
+      pageSize: 10,
+      previousCursors: [''],
+      pageInfo: {
+        hasNextPage: true,
+        hasPreviousPage: true,
+        startCursor: 'cursor-2',
+        endCursor: 'cursor-2',
+      },
+    });
+    render(<Pagination {...props} />);
 
     // currentPage = 2, totalPages = 10 -> renders pages 1..5
     expect(screen.getByRole('button', { name: '1' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: '2' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: '5' })).toBeEnabled();
+    const currentPageButton = screen.getByRole('button', { name: '2' });
+    expect(currentPageButton).toBeDisabled();
+    expect(currentPageButton).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('button', { name: '3' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '4' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '5' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: '6' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '1' }));
+    expect(props.onGoToPage).toHaveBeenCalledWith(1);
+
+    fireEvent.click(screen.getByRole('button', { name: '3' }));
+    expect(props.onLoadNext).toHaveBeenCalledWith('cursor-2');
   });
 
   it('switches to infinite scroll mode and triggers onLoadNext on intersection', () => {
     const props = createProps({
-      pageInfo: { hasNextPage: true, endCursor: 'cursor-scroll' },
+      pageInfo: {
+        hasNextPage: true,
+        hasPreviousPage: false,
+        startCursor: 'cursor-1',
+        endCursor: 'cursor-scroll',
+      },
     });
     render(<Pagination {...props} />);
 

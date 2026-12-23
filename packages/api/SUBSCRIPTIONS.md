@@ -11,13 +11,16 @@ The Stellar Analytics API supports GraphQL subscriptions for real-time data upda
 subscription {
   ledgerAdded {
     sequence
-    closedAt
-    successfulTransactionCount
-    failedTransactionCount
-    operationCount
+    transactionCount
+    closeTime
   }
 }
 ```
+
+Ledger events are published through two complementary paths: the indexer emits
+`pg_notify('ledger_events', ...)` after committing a ledger, which
+`packages/api/src/pg-listener.ts` forwards to PubSub, and `RealtimePublisher`
+polls the database as a fallback when LISTEN/NOTIFY is unavailable.
 
 ### Transaction Updates
 ```graphql

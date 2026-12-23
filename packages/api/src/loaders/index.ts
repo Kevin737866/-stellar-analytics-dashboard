@@ -35,7 +35,9 @@ export function createLoaders(): ApiLoaders {
         source_account, source_account_sequence, fee_account, fee_charged,
         max_fee, operation_count, envelope_xdr, result_xdr, result_meta_xdr,
         fee_meta_xdr, memo_type, memo, signatures, valid_after, valid_before,
-        fee_bump_transaction, inner_transaction_hash, inner_transaction_signatures
+        fee_bump_transaction, inner_transaction_hash, inner_transaction_signatures,
+        updated_at,
+        (SELECT base_fee_in_stroops FROM ledgers WHERE sequence = transactions.ledger_sequence) AS base_fee
       FROM transactions WHERE hash = ANY($1)`,
       [hashes]
     );

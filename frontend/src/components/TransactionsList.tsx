@@ -18,7 +18,6 @@ import {
 import { useMemo, useState } from 'react';
 import { TableRowSkeleton } from './Skeleton';
 import { EmptyState } from './EmptyState';
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TransientErrorNotice } from './TransientErrorNotice';
 import { TransactionDetailModal } from './TransactionDetailModal';
@@ -45,6 +44,13 @@ interface TransactionsData {
   };
 }
 
+const EMPTY_PAGE_INFO: PageInfo = {
+  hasNextPage: false,
+  hasPreviousPage: false,
+  startCursor: null,
+  endCursor: null,
+};
+
 export interface TransactionsListProps {
   /** Issue #230: pre-filter to a time window (e.g. from a chart drill-down). */
   initialTimeRange?: { startTime: string; endTime: string } | null;
@@ -62,8 +68,9 @@ export function TransactionsList({
   const { t, i18n } = useTranslation();
   const { data: freshnessData } = useDataFreshness();
   const [pageSize, setPageSize] = useState(25);
-  const [after, setAfter] = useState<string | null>(null);
-  const [previousCursors, setPreviousCursors] = useState<string[]>([]);
+  const [cursorHistory, setCursorHistory] = useState<Array<string | null>>([null]);
+  const after = cursorHistory[cursorHistory.length - 1] ?? null;
+  const previousCursors = cursorHistory.slice(0, -1).map((cursor) => cursor ?? '');
   const [filter, setFilter] = useState<TransactionFilterState>({});
   const [timeRange, setTimeRange] = useState<TransactionTimeRangeState>({});
   const [search, setSearch] = useState('');
@@ -87,8 +94,7 @@ export function TransactionsList({
     setFilter(nextFilter);
     setTimeRange(nextTimeRange);
     setSearch(nextSearch);
-    setAfter(null);
-    setPreviousCursors([]);
+    setCursorHistory([null]);
   };
 
   const allTransactions = data?.transactions.edges.map((edge) => edge.node) || [];
@@ -103,28 +109,29 @@ export function TransactionsList({
       (tx) => tx.hash.toLowerCase().includes(q) || tx.sourceAccount.toLowerCase().includes(q)
     );
   }, [allTransactions, search]);
-  const pageInfo = data?.transactions.pageInfo || { hasNextPage: false, endCursor: null };
+  const pageInfo = data?.transactions.pageInfo || EMPTY_PAGE_INFO;
   const totalCount = data?.transactions.totalCount || 0;
 
   const handlePageSizeChange = (newSize: number) => {
     setPageSize(newSize);
-    setAfter(null);
-    setPreviousCursors([]);
+    setCursorHistory([null]);
   };
 
   const handleLoadNext = (cursor: string | null) => {
     if (cursor && pageInfo.hasNextPage) {
-      setPreviousCursors([...previousCursors, after || '']);
-      setAfter(cursor);
+      setCursorHistory((history) => [...history, cursor]);
     }
   };
 
   const handleLoadPrevious = () => {
-    if (previousCursors.length > 0) {
-      const newPreviousCursors = previousCursors.slice(0, -1);
-      setPreviousCursors(newPreviousCursors);
-      setAfter(newPreviousCursors[newPreviousCursors.length - 1] || null);
-    }
+    setCursorHistory((history) => (history.length > 1 ? history.slice(0, -1) : history));
+  };
+
+  const handleGoToPage = (page: number) => {
+    setCursorHistory((history) => {
+      const targetLength = Math.min(Math.max(page, 1), history.length);
+      return history.slice(0, targetLength);
+    });
   };
 
   const formatDate = (iso: string) => {
@@ -392,6 +399,7 @@ export function TransactionsList({
             onLoadPrevious={handleLoadPrevious}
             currentCursor={after}
             previousCursors={previousCursors}
+            onGoToPage={handleGoToPage}
           />
         </>
       )}

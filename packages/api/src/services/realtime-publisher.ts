@@ -9,6 +9,7 @@
  */
 import { db } from '../database/connection';
 import { pubsub, EVENTS } from '../pubsub';
+import { mapTransaction } from '../utils/mappers';
 
 export class RealtimePublisher {
   private running = false;
@@ -97,6 +98,8 @@ export class RealtimePublisher {
         const ledger = {
           id: row.id,
           sequence: row.sequence,
+          transactionCount: row.successful_transaction_count + row.failed_transaction_count,
+          closeTime: row.closed_at,
           successfulTransactionCount: row.successful_transaction_count,
           failedTransactionCount: row.failed_transaction_count,
           operationCount: row.operation_count,
@@ -148,11 +151,21 @@ export class RealtimePublisher {
         memo_type: string | null;
         memo: string | null;
         signatures: string;
+        valid_after: string | null;
+        valid_before: string | null;
+        fee_bump_transaction: boolean | null;
+        inner_transaction_hash: string | null;
+        inner_transaction_signatures: unknown;
+        updated_at: string;
+        base_fee: number | null;
       }>(
         `SELECT id, paging_token, successful, hash, ledger_sequence, created_at,
                 source_account, source_account_sequence, fee_account, fee_charged,
                 max_fee, operation_count, envelope_xdr, result_xdr, result_meta_xdr,
-                fee_meta_xdr, memo_type, memo, signatures
+                fee_meta_xdr, memo_type, memo, signatures, valid_after, valid_before,
+                fee_bump_transaction, inner_transaction_hash, inner_transaction_signatures,
+                updated_at,
+                (SELECT base_fee_in_stroops FROM ledgers WHERE sequence = transactions.ledger_sequence) AS base_fee
          FROM transactions
          ${whereClause}
          ORDER BY created_at ASC
@@ -162,25 +175,7 @@ export class RealtimePublisher {
 
       for (const row of newTxs) {
         const tx = {
-          id: row.id,
-          pagingToken: row.paging_token,
-          successful: row.successful,
-          hash: row.hash,
-          ledger: row.ledger_sequence,
-          createdAt: row.created_at,
-          sourceAccount: row.source_account,
-          sourceAccountSequence: row.source_account_sequence,
-          feeAccount: row.fee_account,
-          feeCharged: row.fee_charged,
-          maxFee: row.max_fee,
-          operationCount: row.operation_count,
-          envelopeXdr: row.envelope_xdr,
-          resultXdr: row.result_xdr,
-          resultMetaXdr: row.result_meta_xdr,
-          feeMetaXdr: row.fee_meta_xdr,
-          memoType: row.memo_type,
-          memo: row.memo,
-          signatures: row.signatures ? JSON.parse(row.signatures) : [],
+          ...mapTransaction(row as unknown as Record<string, unknown>),
           operations: [],
         };
 
