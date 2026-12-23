@@ -37,12 +37,20 @@ interface LedgersData {
   };
 }
 
+const EMPTY_PAGE_INFO: PageInfo = {
+  hasNextPage: false,
+  hasPreviousPage: false,
+  startCursor: null,
+  endCursor: null,
+};
+
 export function LedgersList() {
   const { t, i18n } = useTranslation();
   const { data: freshnessData } = useDataFreshness();
   const [pageSize, setPageSize] = useState(25);
-  const [after, setAfter] = useState<string | null>(null);
-  const [previousCursors, setPreviousCursors] = useState<string[]>([]);
+  const [cursorHistory, setCursorHistory] = useState<Array<string | null>>([null]);
+  const after = cursorHistory[cursorHistory.length - 1] ?? null;
+  const previousCursors = cursorHistory.slice(0, -1).map((cursor) => cursor ?? '');
 
   const { data, loading, error, refetch } = useQuery<LedgersData>(LEDGERS_QUERY, {
     variables: {
@@ -60,28 +68,29 @@ export function LedgersList() {
   });
 
   const ledgers = data?.ledgers.edges.map((edge) => edge.node) || [];
-  const pageInfo = data?.ledgers.pageInfo || { hasNextPage: false, endCursor: null };
+  const pageInfo = data?.ledgers.pageInfo || EMPTY_PAGE_INFO;
   const totalCount = data?.ledgers.totalCount || 0;
 
   const handlePageSizeChange = (newSize: number) => {
     setPageSize(newSize);
-    setAfter(null);
-    setPreviousCursors([]);
+    setCursorHistory([null]);
   };
 
   const handleLoadNext = (cursor: string | null) => {
     if (cursor && pageInfo.hasNextPage) {
-      setPreviousCursors([...previousCursors, after || '']);
-      setAfter(cursor);
+      setCursorHistory((history) => [...history, cursor]);
     }
   };
 
   const handleLoadPrevious = () => {
-    if (previousCursors.length > 0) {
-      const newPreviousCursors = previousCursors.slice(0, -1);
-      setPreviousCursors(newPreviousCursors);
-      setAfter(newPreviousCursors[newPreviousCursors.length - 1] || null);
-    }
+    setCursorHistory((history) => (history.length > 1 ? history.slice(0, -1) : history));
+  };
+
+  const handleGoToPage = (page: number) => {
+    setCursorHistory((history) => {
+      const targetLength = Math.min(Math.max(page, 1), history.length);
+      return history.slice(0, targetLength);
+    });
   };
 
   const formatDate = (iso: string) => {
@@ -240,6 +249,7 @@ export function LedgersList() {
             onLoadPrevious={handleLoadPrevious}
             currentCursor={after}
             previousCursors={previousCursors}
+            onGoToPage={handleGoToPage}
           />
         </>
       )}

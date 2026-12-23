@@ -129,6 +129,8 @@
     "showing": "Showing {{current}} of {{total}}",
     "previous": "Previous",
     "next": "Next",
+    "pageOf": "Page {{current}} of {{total}}",
+    "navigation": "Pagination",
     "switchToPageNav": "Switch to Page Navigation",
     "enableInfiniteScroll": "Enable Infinite Scroll"
   },
@@ -150,8 +152,23 @@
       "transactionCount": "Transactions",
       "operationCount": "Operations",
       "averageFee": "Avg Fee (stroops)",
+      "averageCloseTime": "Avg Close Time (s)",
       "successRate": "Success Rate (%)",
       "ariaLabel": "Network comparison chart showing {{metric}}"
+    },
+    "networkPerformance": {
+      "title": "Network Performance Trends",
+      "subtitle": "Transaction volume, ledger close time, and fee trends over the last 24 hours",
+      "loading": "Loading network performance trends",
+      "transactionVolume": "Transaction Volume",
+      "ledgerCloseTime": "Ledger Close Time",
+      "feeTrend": "Fee Trend",
+      "closeTimeUnit": "s",
+      "feeUnit": "stroops",
+      "total": "Total",
+      "average": "Average",
+      "latest": "Latest",
+      "metricAriaLabel": "{{network}} {{metric}} trend"
     },
     "ariaGroupLabel": "Transaction volume chart with {{count}} time buckets",
     "barAriaLabel": "{{time}}: {{count}} transactions, {{successRate}}% success rate",

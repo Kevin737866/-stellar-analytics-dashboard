@@ -20,6 +20,10 @@ import { createLoaders } from './loaders';
 import { formatQueryMetricsPrometheus, getQueryMetrics } from './database/query-monitor';
 import type { HealthCheckResult } from './database/connection';
 import { RealtimePublisher } from './services/realtime-publisher';
+import {
+  startLedgerEventListener,
+  type LedgerEventListenerHandle,
+} from './pg-listener';
 import { checkSubscriptionRateLimit, checkEventRateLimit, cleanupRateLimits } from './pubsub';
 import { authService } from './services/auth';
 import { initPerfAlerting, getPerfAlerting } from './services/performance-alerting';
@@ -149,6 +153,7 @@ class ApiServer {
   private httpServer: any;
   private logger!: winston.Logger;
   private realtimePublisher: RealtimePublisher;
+  private ledgerEventListener: LedgerEventListenerHandle | null = null;
 
   constructor() {
     this.app = express();
@@ -761,6 +766,9 @@ class ApiServer {
       this.httpServer.headersTimeout = Math.min(this.httpServer.headersTimeout, requestTimeoutMs);
       this.setupWebSocketServer();
       await this.realtimePublisher.start();
+      if (process.env.DATABASE_URL) {
+        this.ledgerEventListener = startLedgerEventListener(process.env.DATABASE_URL);
+      }
 
       const port = process.env.PORT || 4000;
       this.httpServer.listen(port, () => {
@@ -852,6 +860,8 @@ class ApiServer {
     try {
       getPerfAlerting()?.stopHealthPolling();
       this.realtimePublisher.stop();
+      await this.ledgerEventListener?.stop();
+      this.ledgerEventListener = null;
       await this.apolloServer.stop();
       await db.disconnect();
 

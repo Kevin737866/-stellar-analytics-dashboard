@@ -90,6 +90,12 @@ export const typeDefs = gql`
     feeCharged: Int!
     "Maximum fee the source was willing to pay"
     maxFee: Int!
+    "Protocol base fee in stroops at the time the transaction was included"
+    baseFee: Int!
+    "Structured fee breakdown for this transaction"
+    feeBreakdown: TransactionFeeBreakdown!
+    "Fee bump details when this transaction was fee-bumped"
+    feeBumpDetails: FeeBumpDetails
     "Number of operations in this transaction"
     operationCount: Int!
     "Base64-encoded transaction envelope XDR"
@@ -118,6 +124,34 @@ export const typeDefs = gql`
     operations: [Operation!]!
     "Last update timestamp"
     updatedAt: DateTime!
+  }
+
+  "Breakdown of fees associated with a transaction"
+  type TransactionFeeBreakdown {
+    "Protocol base fee in stroops at the time the transaction was included"
+    baseFee: Int!
+    "Actual fee charged in stroops"
+    feeCharged: Int!
+    "Maximum fee the source was willing to pay"
+    maxFee: Int!
+    "Whether the transaction fee was paid by a fee-bump transaction"
+    feeBumped: Boolean!
+    "Fee bump details when this transaction was fee-bumped"
+    feeBump: FeeBumpDetails
+  }
+
+  "Details of a fee-bump transaction that paid fees on behalf of an inner transaction"
+  type FeeBumpDetails {
+    "Account that paid the fee bump"
+    feeAccount: String
+    "Actual fee charged in stroops"
+    feeCharged: Int!
+    "Maximum fee the fee-bump account was willing to pay"
+    maxFee: Int!
+    "Hash of the inner transaction"
+    innerTransactionHash: String
+    "Signatures of the inner transaction"
+    innerTransactionSignatures: [String!]!
   }
 
   "An individual operation within a Stellar transaction"

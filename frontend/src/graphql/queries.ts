@@ -51,6 +51,8 @@ export const LEDGERS_QUERY = gql`
       }
       pageInfo {
         hasNextPage
+        hasPreviousPage
+        startCursor
         endCursor
       }
       totalCount
@@ -85,6 +87,8 @@ export const TRANSACTIONS_QUERY = gql`
       }
       pageInfo {
         hasNextPage
+        hasPreviousPage
+        startCursor
         endCursor
       }
       totalCount

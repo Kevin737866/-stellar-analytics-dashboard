@@ -1,5 +1,6 @@
 import { ledgerResolvers } from './ledgers';
 import { db } from '../database/connection';
+import { encodeCursor } from '../utils/pagination';
 
 // Mock the database
 jest.mock('../database/connection', () => ({
@@ -105,6 +106,85 @@ describe('Ledger Resolvers', () => {
       expect(result.edges).toHaveLength(5);
       expect(result.pageInfo.hasNextPage).toBe(true);
       expect(result.totalCount).toBe(100);
+    });
+
+    it('supports backward cursor pagination with last', async () => {
+      mockDb.cacheGet.mockResolvedValue(null);
+      const rows = [8, 9, 10].map((sequence) => ({
+        id: `${sequence}`,
+        sequence,
+        closed_at: new Date().toISOString(),
+        successful_transaction_count: 1,
+        failed_transaction_count: 0,
+        operation_count: 1,
+        tx_set_operation_count: 1,
+        total_coins: '1',
+        fee_pool: '1',
+        base_fee_in_stroops: 100,
+        base_reserve_in_stroops: 1,
+        max_tx_set_size: 100,
+        protocol_version: 20,
+        header_xdr: '',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      }));
+      mockDb.query.mockResolvedValue(rows);
+      mockDb.queryOne.mockResolvedValue({ total: '20' });
+
+      const result = await ledgerResolvers.Query.ledgers(
+        null,
+        { pagination: { last: 2 } },
+        {},
+        {} as any
+      );
+
+      expect(result.edges.map((edge) => edge.node.sequence)).toEqual([9, 8]);
+      expect(result.pageInfo.hasNextPage).toBe(false);
+      expect(result.pageInfo.hasPreviousPage).toBe(true);
+      const queryCall = (mockDb.query as jest.Mock).mock.calls[0][0];
+      expect(queryCall).toContain('ORDER BY sequence ASC');
+    });
+
+    it('includes pagination state in cache keys and reports previous metadata for after cursors', async () => {
+      mockDb.cacheGet.mockResolvedValue(null);
+      const after = encodeCursor('100');
+      const rows = [99, 98, 97].map((sequence) => ({
+        id: `${sequence}`,
+        sequence,
+        closed_at: new Date().toISOString(),
+        successful_transaction_count: 1,
+        failed_transaction_count: 0,
+        operation_count: 1,
+        tx_set_operation_count: 1,
+        total_coins: '1',
+        fee_pool: '1',
+        base_fee_in_stroops: 100,
+        base_reserve_in_stroops: 1,
+        max_tx_set_size: 100,
+        protocol_version: 20,
+        header_xdr: '',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      }));
+      mockDb.query.mockResolvedValue(rows);
+      mockDb.queryOne.mockResolvedValue({ total: '100' });
+
+      const result = await ledgerResolvers.Query.ledgers(
+        null,
+        { pagination: { first: 2, after } },
+        {},
+        {} as any
+      );
+
+      expect(result.pageInfo.hasPreviousPage).toBe(true);
+      expect(result.pageInfo.hasNextPage).toBe(true);
+      expect(result.pageInfo.startCursor).toBe(encodeCursor('99'));
+      expect(result.pageInfo.endCursor).toBe(encodeCursor('98'));
+      const cacheKey = mockDb.cacheGet.mock.calls[0][0];
+      expect(cacheKey).toContain('pagination');
+      expect(cacheKey).toContain(after);
+      const queryCall = (mockDb.query as jest.Mock).mock.calls[0][0];
+      expect(queryCall).toContain('sequence <');
     });
   });
 

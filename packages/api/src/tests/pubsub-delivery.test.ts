@@ -100,6 +100,8 @@ describe('PubSub Event Delivery Integration (#328)', () => {
       expect(resolved).toMatchObject({
         id: 'ledger-101',
         sequence: 101,
+        transactionCount: 13,
+        closeTime: '2026-12-17T00:00:00.000Z',
         successfulTransactionCount: 12,
         failedTransactionCount: 1,
         operationCount: 25,
@@ -108,6 +110,35 @@ describe('PubSub Event Delivery Integration (#328)', () => {
     } finally {
       await iterator.return?.();
     }
+  });
+
+  it('normalizes ledgerAdded payloads from raw rows and projected events', () => {
+    const fromRawRow = resolvers.Subscription.ledgerAdded.resolve({
+      ledgerAdded: {
+        sequence: 42,
+        successful_transaction_count: 7,
+        failed_transaction_count: 3,
+        closed_at: '2026-12-17T00:05:00.000Z',
+      },
+    });
+    expect(fromRawRow).toMatchObject({
+      sequence: 42,
+      transactionCount: 10,
+      closeTime: '2026-12-17T00:05:00.000Z',
+    });
+
+    const fromEvent = resolvers.Subscription.ledgerAdded.resolve({
+      ledgerAdded: {
+        sequence: 43,
+        transactionCount: 4,
+        closeTime: '2026-12-17T00:05:05.000Z',
+      },
+    });
+    expect(fromEvent).toEqual({
+      sequence: 43,
+      transactionCount: 4,
+      closeTime: '2026-12-17T00:05:05.000Z',
+    });
   });
 
   it('delivers newly indexed transactions to global and per-account subscribers without leaking to other accounts', async () => {

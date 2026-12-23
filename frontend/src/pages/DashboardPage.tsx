@@ -8,6 +8,7 @@
  */
 import { TransactionsChart } from '../components/TransactionsChart';
 import { NetworkComparisonChart } from '../components/NetworkComparisonChart';
+import { NetworkPerformanceTrendChart } from '../components/NetworkPerformanceTrendChart';
 import { ExportControls } from '../components/ExportControls';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
@@ -431,6 +432,10 @@ export function DashboardPage() {
 
           <div className="grid" data-tour="network-comparison" style={{ marginTop: '24px' }}>
             <NetworkComparisonChart />
+          </div>
+
+          <div className="grid" data-tour="network-performance" style={{ marginTop: '24px' }}>
+            <NetworkPerformanceTrendChart />
           </div>
         </>
       )}

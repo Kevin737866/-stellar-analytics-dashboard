@@ -12,6 +12,8 @@ import { useTranslation } from 'react-i18next';
 
 export interface PageInfo {
   hasNextPage: boolean;
+  hasPreviousPage?: boolean;
+  startCursor?: string | null;
   endCursor: string | null;
 }
 
@@ -34,6 +36,8 @@ export interface PaginationProps {
   currentCursor: string | null;
   /** Previous cursors for backward navigation */
   previousCursors: string[];
+  /** Optional callback to jump back to a previously visited page (1-based). */
+  onGoToPage?: (page: number) => void;
 }
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
@@ -47,14 +51,34 @@ export function Pagination({
   onLoadPrevious,
   enableInfiniteScroll = false,
   previousCursors,
+  onGoToPage,
 }: PaginationProps) {
   const { t } = useTranslation();
   const [isInfiniteScroll, setIsInfiniteScroll] = useState(enableInfiniteScroll);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
-  // Calculate current page number (approximate for cursor-based)
+  // Cursor-based pagination: page numbers are derived from the cursor history
+  // the caller has traversed so far, and navigation availability comes from the
+  // server's PageInfo rather than assuming a contiguous offset.
   const currentPage = previousCursors.length + 1;
-  const totalPages = Math.ceil(totalCount / pageSize);
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const hasPreviousPage =
+    pageInfo.hasPreviousPage ?? previousCursors.length > 0;
+  const canLoadNext = pageInfo.hasNextPage && Boolean(pageInfo.endCursor);
+  const shownCount = Math.min(currentPage * pageSize, totalCount);
+
+  const pageWindowSize = Math.min(5, totalPages);
+  const windowStart = Math.max(
+    1,
+    Math.min(
+      currentPage - Math.floor(pageWindowSize / 2),
+      totalPages - pageWindowSize + 1
+    )
+  );
+  const pageNumbers = Array.from(
+    { length: pageWindowSize },
+    (_, index) => windowStart + index
+  );
 
   // Infinite scroll observer
   useEffect(() => {
@@ -62,7 +86,7 @@ export function Pagination({
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && pageInfo.hasNextPage) {
+        if (entries[0]?.isIntersecting && canLoadNext) {
           onLoadNext(pageInfo.endCursor);
         }
       },
@@ -74,14 +98,34 @@ export function Pagination({
     }
 
     return () => observer.disconnect();
-  }, [isInfiniteScroll, pageInfo.hasNextPage, pageInfo.endCursor, onLoadNext]);
+  }, [isInfiniteScroll, canLoadNext, pageInfo.endCursor, onLoadNext]);
 
   const handlePrevious = () => {
+    if (!hasPreviousPage) return;
     onLoadPrevious();
   };
 
   const handleNext = () => {
+    if (!canLoadNext) return;
     onLoadNext(pageInfo.endCursor);
+  };
+
+  const canNavigateToPage = (pageNum: number): boolean => {
+    if (pageNum === currentPage) return false;
+    if (pageNum === currentPage + 1) return canLoadNext;
+    if (pageNum < currentPage) return Boolean(onGoToPage);
+    return false;
+  };
+
+  const handlePageClick = (pageNum: number) => {
+    if (pageNum === currentPage) return;
+    if (pageNum === currentPage + 1) {
+      handleNext();
+      return;
+    }
+    if (pageNum < currentPage) {
+      onGoToPage?.(pageNum);
+    }
   };
 
   // Don't render pagination controls in infinite scroll mode
@@ -163,7 +207,13 @@ export function Pagination({
             </select>
           </label>
           <span style={{ fontSize: '13px', color: 'var(--color-text-secondary)' }}>
-            Showing {Math.min(currentPage * pageSize, totalCount)} of {totalCount.toLocaleString()}
+            {t('pagination.showing', {
+              current: shownCount.toLocaleString(),
+              total: totalCount.toLocaleString(),
+            })}
+          </span>
+          <span style={{ fontSize: '13px', color: 'var(--color-text-tertiary)' }}>
+            {t('pagination.pageOf', { current: currentPage, total: totalPages })}
           </span>
         </div>
         <button
@@ -182,21 +232,25 @@ export function Pagination({
       </div>
 
       {/* Navigation controls */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+      <div
+        role="navigation"
+        aria-label={t('pagination.navigation')}
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+      >
         <button
           onClick={handlePrevious}
-          disabled={currentPage === 1}
+          disabled={!hasPreviousPage}
           style={{
             padding: '6px 12px',
             borderRadius: '6px',
             border:
-              currentPage === 1
+              !hasPreviousPage
                 ? '1px solid var(--color-border-light)'
                 : '1px solid var(--color-border)',
-            background: currentPage === 1 ? 'var(--color-hover)' : 'var(--color-card-background)',
-            cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+            background: !hasPreviousPage ? 'var(--color-hover)' : 'var(--color-card-background)',
+            cursor: !hasPreviousPage ? 'not-allowed' : 'pointer',
             fontSize: '13px',
-            color: currentPage === 1 ? 'var(--color-text-muted)' : 'var(--color-text-primary)',
+            color: !hasPreviousPage ? 'var(--color-text-muted)' : 'var(--color-text-primary)',
           }}
         >
           {t('pagination.previous')}
@@ -204,43 +258,30 @@ export function Pagination({
 
         {/* Page numbers */}
         <div style={{ display: 'flex', gap: '4px' }}>
-          {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-            let pageNum;
-            if (totalPages <= 5) {
-              pageNum = i + 1;
-            } else if (currentPage <= 3) {
-              pageNum = i + 1;
-            } else if (currentPage >= totalPages - 2) {
-              pageNum = totalPages - 4 + i;
-            } else {
-              pageNum = currentPage - 2 + i;
-            }
-
+          {pageNumbers.map((pageNum) => {
+            const navigable = canNavigateToPage(pageNum);
+            const isCurrent = pageNum === currentPage;
             return (
               <button
                 key={pageNum}
-                onClick={() => {
-                  // For cursor-based pagination, we'd need to track all cursors
-                  // This is a simplified version - in production, you'd want to store
-                  // a map of page numbers to cursors
-                  if (pageNum === currentPage) return;
-                  // Navigate to page (implementation depends on cursor storage)
-                }}
-                disabled={pageNum === currentPage}
+                onClick={() => handlePageClick(pageNum)}
+                disabled={!navigable}
+                aria-current={isCurrent ? 'page' : undefined}
                 style={{
                   padding: '6px 10px',
                   borderRadius: '6px',
                   border:
-                    pageNum === currentPage
+                    isCurrent
                       ? '1px solid var(--color-primary)'
                       : '1px solid var(--color-border)',
                   background:
-                    pageNum === currentPage
+                    isCurrent
                       ? 'var(--color-primary)'
                       : 'var(--color-card-background)',
-                  cursor: pageNum === currentPage ? 'default' : 'pointer',
+                  cursor: navigable ? 'pointer' : 'not-allowed',
                   fontSize: '13px',
-                  color: pageNum === currentPage ? '#fff' : 'var(--color-text-primary)',
+                  color: isCurrent ? '#fff' : 'var(--color-text-primary)',
+                  opacity: !isCurrent && !navigable ? 0.5 : 1,
                   minWidth: '32px',
                 }}
               >
@@ -252,19 +293,19 @@ export function Pagination({
 
         <button
           onClick={handleNext}
-          disabled={!pageInfo.hasNextPage}
+          disabled={!canLoadNext}
           style={{
             padding: '6px 12px',
             borderRadius: '6px',
-            border: !pageInfo.hasNextPage
+            border: !canLoadNext
               ? '1px solid var(--color-border-light)'
               : '1px solid var(--color-border)',
-            background: !pageInfo.hasNextPage
+            background: !canLoadNext
               ? 'var(--color-hover)'
               : 'var(--color-card-background)',
-            cursor: !pageInfo.hasNextPage ? 'not-allowed' : 'pointer',
+            cursor: !canLoadNext ? 'not-allowed' : 'pointer',
             fontSize: '13px',
-            color: !pageInfo.hasNextPage ? 'var(--color-text-muted)' : 'var(--color-text-primary)',
+            color: !canLoadNext ? 'var(--color-text-muted)' : 'var(--color-text-primary)',
           }}
         >
           {t('pagination.next')}

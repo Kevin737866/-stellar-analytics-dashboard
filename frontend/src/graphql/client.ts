@@ -19,6 +19,7 @@ import { getMainDefinition } from "@apollo/client/utilities";
 import { createClient } from "graphql-ws";
 import { onError } from "@apollo/client/link/error";
 import { RetryLink } from "@apollo/client/link/retry";
+import { mergePaginatedConnection } from "./cachePolicy";
 
 // ── HTTP link ─────────────────────────────────────────────────────────────────
 // In development the API runs on :4000; in production it is expected to be
@@ -121,57 +122,33 @@ const cache = new InMemoryCache({
         ledgers: {
           keyArgs: ["timeRange", "pagination"],
           merge(
-            existing = { edges: [], pageInfo: {}, totalCount: 0 },
-            incoming: any
+            existing,
+            incoming: any,
+            options
           ) {
-            const existingCursors = new Set(
-              (existing.edges ?? []).map((e: any) => e.cursor)
-            );
-            const newEdges = (incoming.edges ?? []).filter(
-              (e: any) => !existingCursors.has(e.cursor)
-            );
-            return {
-              ...incoming,
-              edges: [...newEdges, ...(existing.edges ?? [])],
-            };
+            return mergePaginatedConnection(existing, incoming, options);
           },
         },
         // Prepend new transactions
         transactions: {
           keyArgs: ["filter", "timeRange", "pagination"],
           merge(
-            existing = { edges: [], pageInfo: {}, totalCount: 0 },
-            incoming: any
+            existing,
+            incoming: any,
+            options
           ) {
-            const existingCursors = new Set(
-              (existing.edges ?? []).map((e: any) => e.cursor)
-            );
-            const newEdges = (incoming.edges ?? []).filter(
-              (e: any) => !existingCursors.has(e.cursor)
-            );
-            return {
-              ...incoming,
-              edges: [...newEdges, ...(existing.edges ?? [])],
-            };
+            return mergePaginatedConnection(existing, incoming, options);
           },
         },
         // Prepend new operations
         operations: {
           keyArgs: ["type", "filter", "pagination"],
           merge(
-            existing = { edges: [], pageInfo: {}, totalCount: 0 },
-            incoming: any
+            existing,
+            incoming: any,
+            options
           ) {
-            const existingCursors = new Set(
-              (existing.edges ?? []).map((e: any) => e.cursor)
-            );
-            const newEdges = (incoming.edges ?? []).filter(
-              (e: any) => !existingCursors.has(e.cursor)
-            );
-            return {
-              ...incoming,
-              edges: [...newEdges, ...(existing.edges ?? [])],
-            };
+            return mergePaginatedConnection(existing, incoming, options);
           },
         },
       },

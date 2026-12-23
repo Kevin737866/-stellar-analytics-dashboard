@@ -10,6 +10,8 @@ export interface HorizonMetricPoint {
   transactionCount: number;
   operationCount: number;
   averageFee: number;
+  /** Average ledger close interval in seconds within this time bucket. */
+  averageCloseTime: number;
   successRate: number;
 }
 
@@ -18,7 +20,7 @@ const HORIZON_URLS: Record<HorizonNetwork, string> = {
   testnet: 'https://horizon-testnet.stellar.org',
 };
 
-interface HorizonLedger {
+export interface HorizonLedger {
   closed_at: string;
   successful_transaction_count: number;
   failed_transaction_count: number;
@@ -50,7 +52,15 @@ export function aggregateLedgersToMetrics(
   const endMs = new Date(timeRange.endTime).getTime();
   const buckets = new Map<
     string,
-    { txs: number; ops: number; feeSum: number; feeSamples: number; ok: number; fail: number }
+    {
+      txs: number;
+      ops: number;
+      feeSum: number;
+      feeSamples: number;
+      ok: number;
+      fail: number;
+      closeTimes: number[];
+    }
   >();
 
   for (const ledger of ledgers) {
@@ -65,6 +75,7 @@ export function aggregateLedgersToMetrics(
       feeSamples: 0,
       ok: 0,
       fail: 0,
+      closeTimes: [],
     };
 
     const ok = Number(ledger.successful_transaction_count) || 0;
@@ -75,6 +86,7 @@ export function aggregateLedgersToMetrics(
     bucket.fail += fail;
     bucket.feeSum += Number(ledger.base_fee_in_stroops) || 0;
     bucket.feeSamples += 1;
+    bucket.closeTimes.push(closedMs);
     buckets.set(key, bucket);
   }
 
@@ -82,11 +94,26 @@ export function aggregateLedgersToMetrics(
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([timestamp, b]) => {
       const total = b.ok + b.fail;
+      const sortedCloseTimes = [...b.closeTimes].sort((a, b) => a - b);
+      let closeIntervalSum = 0;
+      let closeIntervalSamples = 0;
+      for (let i = 1; i < sortedCloseTimes.length; i += 1) {
+        const previous = sortedCloseTimes[i - 1];
+        const current = sortedCloseTimes[i];
+        if (previous === undefined || current === undefined) continue;
+        const deltaSeconds = (current - previous) / 1000;
+        if (deltaSeconds > 0) {
+          closeIntervalSum += deltaSeconds;
+          closeIntervalSamples += 1;
+        }
+      }
       return {
         timestamp,
         transactionCount: b.txs,
         operationCount: b.ops,
         averageFee: b.feeSamples > 0 ? b.feeSum / b.feeSamples : 0,
+        averageCloseTime:
+          closeIntervalSamples > 0 ? closeIntervalSum / closeIntervalSamples : 0,
         successRate: total > 0 ? (b.ok / total) * 100 : 100,
       };
     });
@@ -98,7 +125,7 @@ export function aggregateLedgersToMetrics(
 export async function fetchHorizonNetworkMetrics(
   network: HorizonNetwork,
   timeRange: { startTime: string; endTime: string },
-  options?: { maxPages?: number; fetchImpl?: typeof fetch }
+  options?: { maxPages?: number; fetchImpl?: typeof fetch; signal?: AbortSignal }
 ): Promise<HorizonMetricPoint[]> {
   const fetchImpl = options?.fetchImpl ?? fetch;
   const maxPages = options?.maxPages ?? 10;
@@ -109,7 +136,10 @@ export async function fetchHorizonNetworkMetrics(
   let url: string | null = `${base}/ledgers?order=desc&limit=200`;
 
   for (let page = 0; page < maxPages && url; page++) {
-    const response = await fetchImpl(url);
+    const response = await fetchImpl(
+      url,
+      options?.signal ? { signal: options.signal } : undefined
+    );
     if (!response.ok) {
       throw new Error(`Horizon ${network} request failed: ${response.status}`);
     }
