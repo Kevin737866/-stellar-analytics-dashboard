@@ -17,7 +17,7 @@ describe('fetchHorizonNetworkMetrics (#438)', () => {
           paging_token: '1',
         },
         {
-          closed_at: '2026-08-26T12:40:00Z',
+          closed_at: '2026-08-26T12:10:05Z',
           successful_transaction_count: 2,
           failed_transaction_count: 0,
           operation_count: 5,
@@ -46,7 +46,30 @@ describe('fetchHorizonNetworkMetrics (#438)', () => {
     expect(points[1].transactionCount).toBe(12);
     expect(points[1].operationCount).toBe(25);
     expect(points[1].averageFee).toBe(150);
+    expect(points[1].averageCloseTime).toBe(5);
     expect(points[1].successRate).toBeCloseTo(83.333, 2);
+  });
+
+  it('reports zero average close time when a bucket has fewer than two ledgers', () => {
+    const points = aggregateLedgersToMetrics(
+      [
+        {
+          closed_at: '2026-08-26T12:10:00Z',
+          successful_transaction_count: 2,
+          failed_transaction_count: 0,
+          operation_count: 2,
+          base_fee_in_stroops: 100,
+          paging_token: '1',
+        },
+      ],
+      {
+        startTime: '2026-08-26T11:00:00Z',
+        endTime: '2026-08-26T13:00:00Z',
+      }
+    );
+
+    expect(points).toHaveLength(1);
+    expect(points[0].averageCloseTime).toBe(0);
   });
 
   it('pages Horizon until the start of the window', async () => {

@@ -8,6 +8,7 @@ import { authService } from '../services/auth';
 import { db } from '../database/connection';
 import { ValidationService } from '../services/validation';
 import { withResolverLogging, AuthError } from '../utils/resolver-error';
+import { normalizeLedgerAddedEvent } from '../utils/ledger-events';
 
 export const resolvers = {
   Query: {
@@ -134,19 +135,9 @@ export const resolvers = {
     ledgerAdded: {
       subscribe: () => pubsub.asyncIterator([EVENTS.LEDGER_ADDED]),
       resolve: (payload: any) => {
-        const ledger = payload?.ledgerAdded;
-        if (!ledger) return null;
         // Publishers may send either the full ledger row or an already
-        // projected event; normalise both to the LedgerAddedEvent shape.
-        if (ledger.transactionCount !== undefined && ledger.closeTime !== undefined) {
-          return ledger;
-        }
-        return {
-          sequence: ledger.sequence,
-          transactionCount:
-            (ledger.successfulTransactionCount ?? 0) + (ledger.failedTransactionCount ?? 0),
-          closeTime: ledger.closedAt ?? ledger.close_time,
-        };
+        // projected event; normalise both while preserving raw metadata.
+        return normalizeLedgerAddedEvent(payload?.ledgerAdded ?? payload);
       },
     },
     transactionAdded: {

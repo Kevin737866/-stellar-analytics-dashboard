@@ -4,8 +4,7 @@ import { ValidationService } from '../services/validation';
 import { getStatsSummary } from '../services/stats-service';
 import { withResolverLogging } from '../utils/resolver-error';
 import { buildCacheKey, cachedQuery } from '../database/cached-query';
-import { Connection, PaginationArgs } from '@stellar-analytics/shared';
-import { createConnection } from '../utils/pagination';
+import { Connection, PaginationArgs, createConnection } from '../utils/pagination';
 import { buildOrderByClause, OrderByClause } from '../utils/sorting';
 
 function resolvePreset(preset: string): { startTime: string; endTime: string } {
