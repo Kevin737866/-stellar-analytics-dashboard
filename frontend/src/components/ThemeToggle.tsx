@@ -13,8 +13,11 @@ export function ThemeToggle() {
 
   return (
     <button
+      type="button"
+      className="theme-toggle"
       onClick={toggleTheme}
-      aria-label={`Switch to ${theme === 'light' ? t('app.switchToDarkMode') : t('app.switchToLightMode')}`}
+      aria-pressed={theme === 'dark'}
+      aria-label={theme === 'light' ? t('app.switchToDarkMode') : t('app.switchToLightMode')}
       title={theme === 'light' ? `${t('app.switchToDarkMode')} (Alt+t)` : `${t('app.switchToLightMode')} (Alt+t)`}
       style={{
         background: 'var(--color-card-background)',
@@ -28,12 +31,6 @@ export function ThemeToggle() {
         transition: 'all 0.3s ease',
         color: 'var(--color-text-primary)',
       }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = 'var(--color-primary)';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = 'var(--color-border)';
-      }}
     >
       {theme === 'light' ? (
         // Moon icon for dark mode
@@ -46,6 +43,7 @@ export function ThemeToggle() {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
+          aria-hidden="true"
           style={{ transition: 'transform 0.3s ease' }}
         >
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -61,6 +59,7 @@ export function ThemeToggle() {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
+          aria-hidden="true"
           style={{ transition: 'transform 0.3s ease' }}
         >
           <circle cx="12" cy="12" r="5"></circle>

@@ -33,28 +33,30 @@ export const NetworkOverviewCard: React.FC<NetworkOverviewCardProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-semibold text-gray-700">Daily Payment Volume</h3>
-        <span className="text-xs text-gray-400">Network Overview</span>
+    <div className="card network-overview-card" data-readonly="true">
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+        <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: 'var(--color-text-secondary)' }}>
+          Daily Payment Volume
+        </h3>
+        <span style={{ fontSize: '12px', color: 'var(--color-text-tertiary)' }}>Network Overview</span>
       </div>
 
       {isLoading ? (
-        <div className="animate-pulse">
-          <div className="h-8 bg-gray-200 rounded w-1/2 mb-2" />
-          <div className="h-4 bg-gray-200 rounded w-1/3" />
+        <div aria-busy="true">
+          <div style={{ height: '32px', width: '50%', background: 'var(--color-skeleton-start)', borderRadius: '6px', marginBottom: '8px' }} />
+          <div style={{ height: '16px', width: '33%', background: 'var(--color-skeleton-start)', borderRadius: '6px' }} />
         </div>
       ) : (
         <>
-          <div className="text-3xl font-bold text-gray-900 mb-2">
+          <div style={{ fontSize: '30px', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '8px' }}>
             {formatVolume(dailyVolume)}
           </div>
           {trend != null && (
-            <div className="flex items-center gap-1 text-sm">
-              <span className={trend >= 0 ? 'text-green-600' : 'text-red-600'}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '14px' }}>
+              <span style={{ color: trend >= 0 ? 'var(--color-success)' : 'var(--color-error)' }}>
                 {trend >= 0 ? '▲' : '▼'} {Math.abs(trend).toFixed(1)}%
               </span>
-              <span className="text-gray-400">vs previous period</span>
+              <span style={{ color: 'var(--color-text-tertiary)' }}>vs previous period</span>
             </div>
           )}
         </>

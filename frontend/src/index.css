@@ -1,19 +1,26 @@
 :root {
   font-family: "Segoe UI", Arial, sans-serif;
+  color-scheme: light;
   
   /* Light theme variables */
   --color-text-primary: #102a43;
   --color-text-secondary: #6b7280;
   --color-text-tertiary: #9ca3af;
+  --color-text-muted: #6b7280;
   --color-text-disabled: #d1d5db;
   --color-background: linear-gradient(120deg, #f4f8fb, #ffffff);
+  --color-bg-primary: #ffffff;
   --color-card-background: #ffffff;
   --color-card-border: #d9e2ec;
   --color-border: #d1d5db;
+  --color-border-light: #e5e7eb;
+  --color-hover: #f3f4f6;
   --color-primary: #3b82f6;
   --color-primary-hover: #2563eb;
   --color-primary-light: #93c5fd;
+  --color-on-primary: #ffffff;
   --color-success: #10b981;
+  --color-success-bg: #ecfdf5;
   --color-warning: #f59e0b;
   --color-error: #ef4444;
   --color-error-bg: #fef2f2;
@@ -33,19 +40,26 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   /* Dark theme variables */
   --color-text-primary: #f0f4f8;
   --color-text-secondary: #9ca3af;
   --color-text-tertiary: #6b7280;
+  --color-text-muted: #94a3b8;
   --color-text-disabled: #4b5563;
   --color-background: linear-gradient(120deg, #0f172a, #1e293b);
+  --color-bg-primary: #1e293b;
   --color-card-background: #1e293b;
   --color-card-border: #334155;
   --color-border: #475569;
+  --color-border-light: #334155;
+  --color-hover: #334155;
   --color-primary: #60a5fa;
   --color-primary-hover: #3b82f6;
   --color-primary-light: #1e40af;
+  --color-on-primary: #082f49;
   --color-success: #34d399;
+  --color-success-bg: #052e16;
   --color-warning: #fbbf24;
   --color-error: #f87171;
   --color-error-bg: #450a0a;
@@ -72,15 +86,21 @@
   --color-text-primary: #000000;
   --color-text-secondary: #1f2937;
   --color-text-tertiary: #374151;
+  --color-text-muted: #374151;
   --color-text-disabled: #4b5563;
   --color-background: #ffffff;
+  --color-bg-primary: #ffffff;
   --color-card-background: #ffffff;
   --color-card-border: #000000;
   --color-border: #000000;
+  --color-border-light: #000000;
+  --color-hover: #e5e7eb;
   --color-primary: #0b3d91;
   --color-primary-hover: #082e6b;
   --color-primary-light: #1d4ed8;
+  --color-on-primary: #ffffff;
   --color-success: #065f46;
+  --color-success-bg: #ecfdf5;
   --color-warning: #7c2d12;
   --color-error: #991b1b;
   --color-error-bg: #fff1f2;
@@ -100,15 +120,21 @@
   --color-text-primary: #ffffff;
   --color-text-secondary: #f3f4f6;
   --color-text-tertiary: #e5e7eb;
+  --color-text-muted: #e5e7eb;
   --color-text-disabled: #d1d5db;
   --color-background: #000000;
+  --color-bg-primary: #000000;
   --color-card-background: #000000;
   --color-card-border: #ffffff;
   --color-border: #ffffff;
+  --color-border-light: #ffffff;
+  --color-hover: #1f2937;
   --color-primary: #93c5fd;
   --color-primary-hover: #bfdbfe;
   --color-primary-light: #60a5fa;
+  --color-on-primary: #000000;
   --color-success: #6ee7b7;
+  --color-success-bg: #052e16;
   --color-warning: #fde68a;
   --color-error: #fca5a5;
   --color-error-bg: #450a0a;
@@ -135,9 +161,60 @@
   font-weight: 600;
 }
 
-[data-contrast="high"] :focus-visible {
+:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+[data-contrast="high"] :focus-visible {
+  outline-width: 4px;
+}
+
+.interactive-card {
+  cursor: pointer;
+  transition:
+    background var(--transition-speed) ease,
+    border-color var(--transition-speed) ease,
+    transform 0.15s ease;
+}
+
+.interactive-card:hover {
+  border-color: var(--color-primary);
+}
+
+.interactive-card:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.theme-toggle:hover {
+  border-color: var(--color-primary);
+}
+
+.table-row-interactive:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.chart-bar-button:focus-visible,
+.chart-control-button:focus-visible,
+.export-csv-button:focus-visible,
+.dashboard-tab:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.chart-bar-button:focus-visible {
+  outline-offset: 1px;
+}
+
+[data-theme="dark"] select option {
+  background: var(--color-input-bg);
+  color: var(--color-text-primary);
 }
 
 *,

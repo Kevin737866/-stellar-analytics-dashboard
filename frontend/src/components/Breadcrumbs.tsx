@@ -40,6 +40,15 @@ export function Breadcrumbs({
     }
   };
 
+  const currentTabLabel =
+    activeTab === 'ledgers'
+      ? t('breadcrumbs.ledgers')
+      : activeTab === 'comparison'
+        ? t('breadcrumbs.comparison')
+        : activeTab === 'accounts'
+          ? t('breadcrumbs.accounts')
+          : t('breadcrumbs.transactions');
+
   return (
     <nav 
       aria-label="breadcrumb" 
@@ -71,7 +80,7 @@ export function Breadcrumbs({
         
         {activeTab !== 'dashboard' && (
           <>
-            <span style={{ color: '#9ca3af' }}>/</span>
+            <span aria-hidden="true" style={{ color: 'var(--color-text-tertiary)' }}>/</span>
             <li>
               <a
                 href="#dashboard"
@@ -81,32 +90,37 @@ export function Breadcrumbs({
                 {t('breadcrumbs.dashboard')}
               </a>
             </li>
-            <span style={{ color: '#9ca3af' }}>/</span>
+            <span aria-hidden="true" style={{ color: 'var(--color-text-tertiary)' }}>/</span>
             <li>
-              <span
-                style={{
-                  color: drillDownRange ? 'var(--color-primary)' : 'var(--color-text-primary)',
-                  fontWeight: !drillDownRange ? 600 : 400,
-                  cursor: drillDownRange ? 'pointer' : 'default',
-                  textDecoration: drillDownRange ? 'underline' : 'none',
-                }}
-                onClick={drillDownRange ? handleTabClick('transactions') : undefined}
-              >
-                {activeTab === 'ledgers'
-                  ? t('breadcrumbs.ledgers')
-                  : activeTab === 'comparison'
-                    ? t('breadcrumbs.comparison')
-                    : activeTab === 'accounts'
-                      ? t('breadcrumbs.accounts')
-                      : t('breadcrumbs.transactions')}
-              </span>
+              {drillDownRange ? (
+                <button
+                  type="button"
+                  className="breadcrumb-action"
+                  onClick={handleTabClick('transactions')}
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    padding: 0,
+                    font: 'inherit',
+                    color: 'var(--color-primary)',
+                    cursor: 'pointer',
+                    textDecoration: 'underline',
+                  }}
+                >
+                  {currentTabLabel}
+                </button>
+              ) : (
+                <span style={{ color: 'var(--color-text-primary)', fontWeight: 600 }}>
+                  {currentTabLabel}
+                </span>
+              )}
             </li>
           </>
         )}
 
         {activeTab === 'accounts' && accountId && (
           <>
-            <span style={{ color: '#9ca3af' }}>/</span>
+            <span aria-hidden="true" style={{ color: 'var(--color-text-tertiary)' }}>/</span>
             <li style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span
                 style={{
@@ -144,7 +158,7 @@ export function Breadcrumbs({
 
         {activeTab === 'transactions' && drillDownRange && (
           <>
-            <span style={{ color: '#9ca3af' }}>/</span>
+            <span aria-hidden="true" style={{ color: 'var(--color-text-tertiary)' }}>/</span>
             <li style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span style={{ color: 'var(--color-text-primary)', fontWeight: 600 }}>
                 {t('breadcrumbs.filtered')}: {formatShortTime(drillDownRange.startTime)} - {formatShortTime(drillDownRange.endTime)}

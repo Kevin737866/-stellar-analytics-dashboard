@@ -49,6 +49,7 @@
     "from": "Desde",
     "to": "Hasta",
     "exportData": "Exportar Datos",
+    "exportCsv": "Exportar CSV",
     "exporting": "Exportando",
     "pdfReport": "Informe PDF",
     "shareableImage": "Imagen compartible"
@@ -111,6 +112,8 @@
     "autoRefresh": "se actualiza automáticamente cada 30s",
     "updating": "Actualizando…",
     "refreshChart": "Actualizar gráfico",
+    "metricSelector": "Seleccionar métrica de comparación",
+    "timeRangeSelector": "Seleccionar rango de tiempo de comparación",
     "metrics": {
       "transactionCount": "Transacciones",
       "operationCount": "Operaciones",
@@ -135,7 +138,11 @@
     "hoursAgo_plural": "hace {{count}} horas",
     "daysAgo": "hace {{count}} día",
     "daysAgo_plural": "hace {{count}} días",
-    "lastUpdated": "Última actualización"
+    "lastUpdated": "Última actualización",
+    "indexerFreshness": "Actualización del indexador",
+    "ledgers": "Ledgers",
+    "transactions": "Transacciones",
+    "noData": "Aún sin datos"
   },
   "networkStatus": {
     "api": "API",

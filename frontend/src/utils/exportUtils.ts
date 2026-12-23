@@ -11,33 +11,30 @@ export interface ExportOptions {
   onProgress?: (progress: number) => void;
 }
 
+function escapeCsvValue(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  const stringValue = typeof value === 'object' ? JSON.stringify(value) : String(value);
+  if (/[",\r\n]/.test(stringValue)) {
+    return `"${stringValue.replace(/"/g, '""')}"`;
+  }
+  return stringValue;
+}
+
 /**
- * Convert data to CSV format
+ * Convert data to CSV format. Exported for unit tests and reusable export flows.
  */
-function arrayToCSV<T extends Record<string, any>>(data: T[]): string {
+export function arrayToCSV<T extends Record<string, any>>(data: T[]): string {
   if (data.length === 0) return '';
 
-  const headers = Object.keys(data[0]);
+  const headers = Array.from(new Set(data.flatMap((row) => Object.keys(row))));
   const csvRows: string[] = [];
 
   // Add header row
-  csvRows.push(headers.join(','));
+  csvRows.push(headers.map(escapeCsvValue).join(','));
 
   // Add data rows
   for (const row of data) {
-    const values = headers.map(header => {
-      const value = row[header];
-      // Handle null/undefined
-      if (value === null || value === undefined) return '';
-      // Handle objects/arrays (stringify)
-      if (typeof value === 'object') return JSON.stringify(value);
-      // Escape quotes and wrap in quotes if contains comma or quote
-      const stringValue = String(value);
-      if (stringValue.includes(',') || stringValue.includes('"') || stringValue.includes('\n')) {
-        return `"${stringValue.replace(/"/g, '""')}"`;
-      }
-      return stringValue;
-    });
+    const values = headers.map((header) => escapeCsvValue(row[header]));
     csvRows.push(values.join(','));
   }
 
