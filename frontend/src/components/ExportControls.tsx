@@ -171,7 +171,7 @@ export function ExportControls({ data, baseFilename, disabled = false, stats }: 
           borderRadius: '6px',
           border: '1px solid var(--color-primary)',
           background: isExporting ? 'var(--color-primary-light)' : 'var(--color-primary)',
-          color: '#fff',
+          color: 'var(--color-on-primary)',
           fontSize: '13px',
           fontWeight: 500,
           cursor: isExporting || disabled || isDataEmpty ? 'not-allowed' : 'pointer',
@@ -188,7 +188,7 @@ export function ExportControls({ data, baseFilename, disabled = false, stats }: 
         ) : (
           format === 'pdf' ? t('export.pdfReport') :
           format === 'image' ? t('export.shareableImage') :
-          t('export.exportData')
+          format === 'csv' ? t('export.exportCsv') : t('export.exportData')
         )}
       </button>
 

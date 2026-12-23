@@ -240,7 +240,10 @@ export function Pagination({
                       : 'var(--color-card-background)',
                   cursor: pageNum === currentPage ? 'default' : 'pointer',
                   fontSize: '13px',
-                  color: pageNum === currentPage ? '#fff' : 'var(--color-text-primary)',
+                  color:
+                    pageNum === currentPage
+                      ? 'var(--color-on-primary)'
+                      : 'var(--color-text-primary)',
                   minWidth: '32px',
                 }}
               >

@@ -18,10 +18,10 @@ import {
 import { useMemo, useState } from 'react';
 import { TableRowSkeleton } from './Skeleton';
 import { EmptyState } from './EmptyState';
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TransientErrorNotice } from './TransientErrorNotice';
 import { TransactionDetailModal } from './TransactionDetailModal';
+import { ExportCsvButton } from './ExportCsvButton';
 
 interface TransactionEdge {
   cursor: string;
@@ -140,6 +140,17 @@ export function TransactionsList({
     return `${account.slice(0, 8)}...${account.slice(-8)}`;
   };
 
+  const exportRows = transactions.map((transaction) => ({
+    id: transaction.id,
+    hash: transaction.hash,
+    successful: transaction.successful,
+    ledger: transaction.ledger,
+    createdAt: transaction.createdAt,
+    sourceAccount: transaction.sourceAccount,
+    feeCharged: transaction.feeCharged,
+    operationCount: transaction.operationCount,
+  }));
+
   if (loading && !data) {
     return (
       <section className="card" aria-busy="true">
@@ -183,9 +194,17 @@ export function TransactionsList({
         <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>
           {t('transactions.title')}
         </h3>
-        <DataFreshnessIndicator
-          lastUpdated={freshnessData?.transactionsLastUpdated || null}
-        />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <DataFreshnessIndicator
+            lastUpdated={freshnessData?.transactionsLastUpdated || null}
+          />
+          <ExportCsvButton
+            data={exportRows}
+            filename="transactions"
+            disabled={loading || transactions.length === 0}
+            title={t('transactions.title')}
+          />
+        </div>
       </div>
 
       {initialTimeRange && (
@@ -328,12 +347,14 @@ export function TransactionsList({
                 {transactions.map((tx) => (
                   <tr
                     key={tx.id}
+                    className="table-row-interactive"
+                    role="button"
                     tabIndex={0}
                     aria-label={t('transactions.detail.openRow', { hash: tx.hash })}
                     title={t('transactions.detail.viewDetails')}
                     onClick={() => setSelectedHash(tx.hash)}
                     onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
+                      if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
                         event.preventDefault();
                         setSelectedHash(tx.hash);
                       }

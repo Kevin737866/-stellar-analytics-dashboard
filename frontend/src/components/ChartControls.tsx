@@ -20,21 +20,51 @@ export function ChartControls({ selectedRange, onSelectRange, metricType, onTogg
   const ranges: TimeRange[] = ['24H', '7D', '30D', '1Y'];
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 mb-4" role="region" aria-label="Chart controls and filters">
+    <div
+      className="chart-controls"
+      role="region"
+      aria-label="Chart controls and filters"
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '16px',
+        marginBottom: '16px',
+      }}
+    >
       {/* Time Range Selector */}
-      <div role="group" aria-label="Select time range filter" className="flex space-x-1 bg-gray-100 p-1 rounded-md">
+      <div
+        role="group"
+        aria-label="Select time range filter"
+        style={{
+          display: 'flex',
+          gap: '4px',
+          padding: '4px',
+          borderRadius: '6px',
+          background: 'var(--color-input-disabled)',
+        }}
+      >
         {ranges.map((range) => {
           const isSelected = selectedRange === range;
           return (
             <button
               key={range}
               type="button"
+              className="chart-control-button"
               aria-pressed={isSelected}
               aria-label={`Show data for past ${range}`}
               onClick={() => onSelectRange(range)}
-              className={`px-3 py-1 text-xs font-medium rounded transition-colors ${
-                isSelected ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
-              }`}
+              style={{
+                padding: '4px 12px',
+                borderRadius: '4px',
+                border: '1px solid transparent',
+                background: isSelected ? 'var(--color-card-background)' : 'transparent',
+                color: isSelected ? 'var(--color-primary)' : 'var(--color-text-secondary)',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
             >
               {range}
             </button>
@@ -43,26 +73,42 @@ export function ChartControls({ selectedRange, onSelectRange, metricType, onTogg
       </div>
 
       {/* Metric Toggle Group */}
-      <div role="group" aria-label="Select metric view" className="flex space-x-2">
+      <div role="group" aria-label="Select metric view" style={{ display: 'flex', gap: '8px' }}>
         <button
           type="button"
+          className="chart-control-button"
           aria-pressed={metricType === 'volume'}
           aria-label="Toggle Volume metric view"
           onClick={() => onToggleMetric('volume')}
-          className={`px-3 py-1 text-xs font-medium rounded border ${
-            metricType === 'volume' ? 'bg-indigo-50 border-indigo-300 text-indigo-700' : 'bg-white border-gray-200 text-gray-700'
-          }`}
+          style={{
+            padding: '4px 12px',
+            borderRadius: '6px',
+            border: `1px solid ${metricType === 'volume' ? 'var(--color-primary)' : 'var(--color-border)'}`,
+            background: metricType === 'volume' ? 'var(--color-primary)' : 'var(--color-card-background)',
+            color: metricType === 'volume' ? 'var(--color-on-primary)' : 'var(--color-text-secondary)',
+            fontSize: '12px',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
         >
           Volume
         </button>
         <button
           type="button"
+          className="chart-control-button"
           aria-pressed={metricType === 'tvl'}
           aria-label="Toggle Total Value Locked metric view"
           onClick={() => onToggleMetric('tvl')}
-          className={`px-3 py-1 text-xs font-medium rounded border ${
-            metricType === 'tvl' ? 'bg-indigo-50 border-indigo-300 text-indigo-700' : 'bg-white border-gray-200 text-gray-700'
-          }`}
+          style={{
+            padding: '4px 12px',
+            borderRadius: '6px',
+            border: `1px solid ${metricType === 'tvl' ? 'var(--color-primary)' : 'var(--color-border)'}`,
+            background: metricType === 'tvl' ? 'var(--color-primary)' : 'var(--color-card-background)',
+            color: metricType === 'tvl' ? 'var(--color-on-primary)' : 'var(--color-text-secondary)',
+            fontSize: '12px',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
         >
           TVL
         </button>

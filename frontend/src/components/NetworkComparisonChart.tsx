@@ -4,11 +4,16 @@
  * Displays side-by-side trend comparison charts for mainnet and testnet performance.
  * Metrics are loaded from live Horizon endpoints (no simulated testnet series).
  */
-import { ExportControls } from './ExportControls';
+import { useEffect, useState } from 'react';
+import { ExportCsvButton } from './ExportCsvButton';
 import { ChartSkeleton } from './Skeleton';
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
 import { chartMetricLabelKey, type ChartMetricType } from '../utils/chartMetricLabels';
+import { formatChartAxisDate, formatChartTime } from '../utils/formatChartDate';
+import {
+  fetchHorizonNetworkMetrics,
+  type HorizonMetricPoint,
+} from '../utils/fetchHorizonNetworkMetrics';
 
 type MetricPoint = HorizonMetricPoint;
 
@@ -50,13 +55,17 @@ export function NetworkComparisonChart() {
   const { t, i18n } = useTranslation();
   const [selectedMetric, setSelectedMetric] = useState<MetricType>('transactionCount');
   const [timeRange, setTimeRange] = useState<TimeRange>('24h');
+  const [mainnetMetrics, setMainnetMetrics] = useState<HorizonMetricPoint[]>([]);
+  const [testnetMetrics, setTestnetMetrics] = useState<HorizonMetricPoint[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
   const metricLabel = t(chartMetricLabelKey(selectedMetric));
 
   const hours = getTimeRangeHours(timeRange);
 
   useEffect(() => {
     let cancelled = false;
-    const controller = new AbortController();
 
     async function load() {
       setLoading(true);
@@ -87,7 +96,6 @@ export function NetworkComparisonChart() {
     const interval = setInterval(load, 30_000);
     return () => {
       cancelled = true;
-      controller.abort();
       clearInterval(interval);
     };
   }, [hours, refreshTick]);
@@ -100,6 +108,9 @@ export function NetworkComparisonChart() {
     { network: 'mainnet', metrics: mainnetMetrics },
     { network: 'testnet', metrics: testnetMetrics },
   ];
+  const exportRows = networks.flatMap(({ network, metrics }) =>
+    metrics.map((metric) => ({ network, ...metric }))
+  );
 
   // ── Loading ────────────────────────────────────────────────────────────────
   if (loading && currentMetrics.length === 0) {
@@ -142,6 +153,7 @@ export function NetworkComparisonChart() {
           {error.message}
         </p>
         <button
+          type="button"
           onClick={() => refetch()}
           style={{
             background: 'var(--color-input-disabled)',
@@ -222,6 +234,7 @@ export function NetworkComparisonChart() {
           <select
             value={selectedMetric}
             onChange={(e) => setSelectedMetric(e.target.value as MetricType)}
+            aria-label={t('chart.metricSelector')}
             style={{
               padding: '4px 8px',
               borderRadius: '6px',
@@ -242,6 +255,7 @@ export function NetworkComparisonChart() {
           <select
             value={timeRange}
             onChange={(e) => setTimeRange(e.target.value as TimeRange)}
+            aria-label={t('chart.timeRangeSelector')}
             style={{
               padding: '4px 8px',
               borderRadius: '6px',
@@ -257,11 +271,12 @@ export function NetworkComparisonChart() {
             <option value="30d">30 Days</option>
           </select>
 
-          {/* Export controls */}
-          <ExportControls 
-            data={networks.flatMap(n => n.metrics.map(m => ({ ...m, network: n.network })))} 
-            baseFilename={`network-comparison-${selectedMetric}-${timeRange}`} 
-            disabled={loading} 
+          {/* CSV export (issue #310) */}
+          <ExportCsvButton
+            data={exportRows}
+            filename={`network-comparison-${selectedMetric}-${timeRange}`}
+            disabled={loading}
+            title={t('chart.networkComparison')}
           />
 
           {/* Refresh button */}
@@ -272,9 +287,11 @@ export function NetworkComparisonChart() {
               </span>
             )}
             <button
+              type="button"
               onClick={() => refetch()}
               disabled={loading}
               aria-label={t('chart.refreshChart')}
+              title={t('chart.refreshChart')}
               style={{
                 background: 'transparent',
                 border: '1px solid var(--color-border)',
@@ -322,8 +339,6 @@ export function NetworkComparisonChart() {
         }}
       >
         {networks.map(({ network, metrics }) => {
-          const networkMax = Math.max(...metrics.map(m => getMetricValue(m, selectedMetric)), 1);
-          
           return (
             <div key={network} style={{ flex: 1 }}>
               <div
@@ -342,6 +357,7 @@ export function NetworkComparisonChart() {
                   return (
                     <div
                       key={i}
+                      className="chart-bar"
                       title={`${network}: ${formatTime(m.timestamp, i18n.language)} - ${value.toLocaleString(i18n.language)}`}
                       style={{
                         flex: 1,
@@ -367,10 +383,14 @@ export function NetworkComparisonChart() {
       {/* X-axis labels */}
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px' }}>
         <span style={{ fontSize: '10px', color: 'var(--color-text-tertiary)' }}>
-          {formatDate(currentMetrics[0]?.timestamp, i18n.language)}
+          {currentMetrics[0]?.timestamp
+            ? formatDate(currentMetrics[0].timestamp, i18n.language)
+            : ''}
         </span>
         <span style={{ fontSize: '10px', color: 'var(--color-text-tertiary)' }}>
-          {formatDate(currentMetrics[currentMetrics.length - 1]?.timestamp, i18n.language)}
+          {currentMetrics.length > 0
+            ? formatDate(currentMetrics[currentMetrics.length - 1].timestamp, i18n.language)
+            : ''}
         </span>
       </div>
 

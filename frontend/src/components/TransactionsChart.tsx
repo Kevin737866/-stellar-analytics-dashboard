@@ -8,7 +8,7 @@
 import { useQuery } from '@apollo/client';
 import { NETWORK_METRICS_QUERY } from '../graphql/queries';
 import { formatChartTime } from '../utils/formatChartDate';
-import { ExportControls } from './ExportControls';
+import { ExportCsvButton } from './ExportCsvButton';
 import { ChartSkeleton } from './Skeleton';
 import { EmptyState } from './EmptyState';
 import { useTranslation } from 'react-i18next';
@@ -144,6 +144,7 @@ export function TransactionsChart({ onDrillDown }: TransactionsChartProps) {
           {error.message}
         </p>
         <button
+          type="button"
           onClick={() => refetch()}
           style={{
             background: 'var(--color-input-disabled)',
@@ -184,6 +185,14 @@ export function TransactionsChart({ onDrillDown }: TransactionsChartProps) {
 
   // ── Data ───────────────────────────────────────────────────────────────────
   const maxTx = Math.max(...metrics.map((m) => m.transactionCount), 1);
+  const exportRows = metrics.map((metric) => ({
+    timestamp: metric.timestamp,
+    transactionCount: metric.transactionCount,
+    operationCount: metric.operationCount,
+    averageFee: metric.averageFee,
+    successRate: metric.successRate,
+    isForecast: Boolean(metric.isForecast),
+  }));
 
   // Issue #230: estimate each bar's [start, end) bucket from its neighbors so
   // drill-down works regardless of the points' sort order or bucket size.
@@ -228,8 +237,13 @@ export function TransactionsChart({ onDrillDown }: TransactionsChartProps) {
           {t('chart.transactionVolume24h')}
         </h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          {/* Export controls for transaction metrics */}
-          <ExportControls data={metrics} baseFilename="transaction-metrics" disabled={loading} />
+          {/* CSV export for transaction metrics (issue #310) */}
+          <ExportCsvButton
+            data={exportRows}
+            filename="transaction-metrics"
+            disabled={loading}
+            title={t('chart.transactionVolume24h')}
+          />
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             {loading && (
@@ -238,6 +252,7 @@ export function TransactionsChart({ onDrillDown }: TransactionsChartProps) {
               </span>
             )}
             <button
+              type="button"
               onClick={() => refetch()}
               disabled={loading}
               aria-label={t('chart.refreshChart')}
@@ -290,6 +305,7 @@ export function TransactionsChart({ onDrillDown }: TransactionsChartProps) {
             <button
               key={i}
               type="button"
+              className="chart-bar-button"
               onClick={() => handleActivate(i)}
               disabled={!onDrillDown || m.isForecast}
               title={`${formatTime(m.timestamp)}: ${m.transactionCount} txs${m.isForecast ? ` (${t('chart.forecast', 'Forecast')})` : ''}`}

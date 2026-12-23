@@ -52,7 +52,7 @@ export function LayoutCustomizer({
             right: 0,
             top: 'calc(100% + 8px)',
             width: '280px',
-            background: 'var(--color-bg-primary, #fff)',
+            background: 'var(--color-bg-primary)',
             border: '1px solid var(--color-border)',
             borderRadius: '10px',
             padding: '12px',
@@ -141,7 +141,7 @@ export function LayoutCustomizer({
                       width: '24px',
                       height: '24px',
                       cursor: 'pointer',
-                      color: panel.visible ? '#fff' : 'var(--color-text-secondary)',
+                      color: panel.visible ? 'var(--color-on-primary)' : 'var(--color-text-secondary)',
                     }}
                   >
                     {panel.visible ? '●' : '○'}

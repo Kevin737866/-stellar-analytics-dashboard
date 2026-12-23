@@ -100,7 +100,7 @@ export function TopAccountsWidget() {
                     padding: '1px 6px',
                     borderRadius: '999px',
                     background: a.isActive ? 'var(--color-primary)' : 'var(--color-input-disabled)',
-                    color: a.isActive ? '#fff' : 'var(--color-text-tertiary)',
+                    color: a.isActive ? 'var(--color-on-primary)' : 'var(--color-text-tertiary)',
                   }}
                 >
                   {a.isActive ? t('widgets.active') : t('widgets.inactive')}
