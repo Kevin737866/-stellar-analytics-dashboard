@@ -13,7 +13,7 @@ import { ThemeToggle } from '../components/ThemeToggle';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { useDashboardData } from '../hooks/useDashboardData';
 import { useDataFreshness } from '../hooks/useDataFreshness';
-import { DataFreshnessIndicator } from '../components/DataFreshnessIndicator';
+import { DashboardFreshnessIndicator } from '../components/DashboardFreshnessIndicator';
 import { statsToArray } from '../utils/exportUtils';
 import { LedgersList } from '../components/LedgersList';
 import { TransactionsList } from '../components/TransactionsList';
@@ -45,7 +45,7 @@ export function DashboardPage() {
     null
   );
   const { t } = useTranslation();
-  const { theme, toggleTheme } = useTheme();
+  const { toggleTheme } = useTheme();
 
   useKeyboardShortcuts({
     onDashboard: () => setActiveTab('dashboard'),
@@ -171,10 +171,10 @@ export function DashboardPage() {
             ?
           </button>
 
-          {/* Data freshness indicator */}
-          <DataFreshnessIndicator
-            lastUpdated={freshnessData?.dashboardLastUpdated || null}
-            label={t('freshness.lastUpdated')}
+          {/* Live indexer freshness (issue #309) */}
+          <DashboardFreshnessIndicator
+            ledgersLastUpdated={freshnessData?.ledgersLastUpdated ?? null}
+            transactionsLastUpdated={freshnessData?.transactionsLastUpdated ?? null}
           />
 
           {/* Export controls for dashboard metrics */}
@@ -230,21 +230,27 @@ export function DashboardPage() {
       <div
         className="tabs-nav-wrapper"
         data-tour="tabs"
-        style={{ marginBottom: '24px', borderBottom: '1px solid #e5e7eb' }}
+        style={{ marginBottom: '24px', borderBottom: '1px solid var(--color-border-light)' }}
       >
-        <div className="tabs-nav" style={{ display: 'flex', gap: '24px' }}>
+        <div className="tabs-nav" role="tablist" style={{ display: 'flex', gap: '24px' }}>
           <button
+            type="button"
+            className="dashboard-tab"
+            role="tab"
+            aria-selected={activeTab === 'dashboard'}
             onClick={() => setActiveTab('dashboard')}
             style={{
               padding: '8px 0',
               border: 'none',
               background: 'transparent',
               borderBottom:
-                activeTab === 'dashboard' ? '2px solid #3b82f6' : '2px solid transparent',
+                activeTab === 'dashboard'
+                  ? '2px solid var(--color-primary)'
+                  : '2px solid transparent',
               cursor: 'pointer',
               fontSize: '14px',
               fontWeight: activeTab === 'dashboard' ? 600 : 400,
-              color: activeTab === 'dashboard' ? '#3b82f6' : '#6b7280',
+              color: activeTab === 'dashboard' ? 'var(--color-primary)' : 'var(--color-text-secondary)',
             }}
           >
             {t('tabs.dashboard')}{' '}
@@ -260,16 +266,23 @@ export function DashboardPage() {
             }}>Alt+1</kbd>
           </button>
           <button
+            type="button"
+            className="dashboard-tab"
+            role="tab"
+            aria-selected={activeTab === 'ledgers'}
             onClick={() => setActiveTab('ledgers')}
             style={{
               padding: '8px 0',
               border: 'none',
               background: 'transparent',
-              borderBottom: activeTab === 'ledgers' ? '2px solid #3b82f6' : '2px solid transparent',
+              borderBottom:
+                activeTab === 'ledgers'
+                  ? '2px solid var(--color-primary)'
+                  : '2px solid transparent',
               cursor: 'pointer',
               fontSize: '14px',
               fontWeight: activeTab === 'ledgers' ? 600 : 400,
-              color: activeTab === 'ledgers' ? '#3b82f6' : '#6b7280',
+              color: activeTab === 'ledgers' ? 'var(--color-primary)' : 'var(--color-text-secondary)',
             }}
           >
             {t('tabs.ledgers')}{' '}
@@ -285,17 +298,23 @@ export function DashboardPage() {
             }}>Alt+2</kbd>
           </button>
           <button
+            type="button"
+            className="dashboard-tab"
+            role="tab"
+            aria-selected={activeTab === 'transactions'}
             onClick={() => setActiveTab('transactions')}
             style={{
               padding: '8px 0',
               border: 'none',
               background: 'transparent',
               borderBottom:
-                activeTab === 'transactions' ? '2px solid #3b82f6' : '2px solid transparent',
+                activeTab === 'transactions'
+                  ? '2px solid var(--color-primary)'
+                  : '2px solid transparent',
               cursor: 'pointer',
               fontSize: '14px',
               fontWeight: activeTab === 'transactions' ? 600 : 400,
-              color: activeTab === 'transactions' ? '#3b82f6' : '#6b7280',
+              color: activeTab === 'transactions' ? 'var(--color-primary)' : 'var(--color-text-secondary)',
             }}
           >
             {t('tabs.transactions')}{' '}
@@ -311,22 +330,32 @@ export function DashboardPage() {
             }}>Alt+3</kbd>
           </button>
           <button
+            type="button"
+            className="dashboard-tab"
+            role="tab"
+            aria-selected={activeTab === 'comparison'}
             onClick={() => setActiveTab('comparison')}
             style={{
               padding: '8px 0',
               border: 'none',
               background: 'transparent',
               borderBottom:
-                activeTab === 'comparison' ? '2px solid #3b82f6' : '2px solid transparent',
+                activeTab === 'comparison'
+                  ? '2px solid var(--color-primary)'
+                  : '2px solid transparent',
               cursor: 'pointer',
               fontSize: '14px',
               fontWeight: activeTab === 'comparison' ? 600 : 400,
-              color: activeTab === 'comparison' ? '#3b82f6' : '#6b7280',
+              color: activeTab === 'comparison' ? 'var(--color-primary)' : 'var(--color-text-secondary)',
             }}
           >
             {t('tabs.comparison')}
           </button>
           <button
+            type="button"
+            className="dashboard-tab"
+            role="tab"
+            aria-selected={activeTab === 'accounts'}
             onClick={() => setActiveTab('accounts')}
             data-tour="accounts-tab"
             style={{
@@ -334,11 +363,13 @@ export function DashboardPage() {
               border: 'none',
               background: 'transparent',
               borderBottom:
-                activeTab === 'accounts' ? '2px solid #3b82f6' : '2px solid transparent',
+                activeTab === 'accounts'
+                  ? '2px solid var(--color-primary)'
+                  : '2px solid transparent',
               cursor: 'pointer',
               fontSize: '14px',
               fontWeight: activeTab === 'accounts' ? 600 : 400,
-              color: activeTab === 'accounts' ? '#3b82f6' : '#6b7280',
+              color: activeTab === 'accounts' ? 'var(--color-primary)' : 'var(--color-text-secondary)',
             }}
           >
             {t('tabs.accounts')}{' '}
@@ -376,6 +407,7 @@ export function DashboardPage() {
             {t('errors.couldNotRefresh')}: {error.message}
           </span>
           <button
+            type="button"
             onClick={retry}
             title={`${t('app.retry')} (Alt+r)`}
             style={{
@@ -398,7 +430,7 @@ export function DashboardPage() {
         <>
           <div className="grid" data-tour="metrics">
             {metrics.map(({ label, value }) => (
-              <article key={label} className="card">
+              <article key={label} className="card" data-readonly="true">
                 <h3
                   style={{
                     margin: '0 0 8px',
@@ -406,7 +438,7 @@ export function DashboardPage() {
                     fontWeight: 600,
                     textTransform: 'uppercase',
                     letterSpacing: '0.05em',
-                    color: '#6b7280',
+                    color: 'var(--color-text-secondary)',
                   }}
                 >
                   {label}

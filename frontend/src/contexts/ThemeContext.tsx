@@ -9,7 +9,7 @@
  */
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
-type Theme = "light" | "dark";
+export type Theme = "light" | "dark";
 
 interface ThemeContextType {
   theme: Theme;
@@ -23,54 +23,50 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 const THEME_KEY = "stellar-analytics-theme";
 const HIGH_CONTRAST_KEY = "stellar-analytics-high-contrast";
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("light");
-  const [highContrast, setHighContrast] = useState(false);
-  const [mounted, setMounted] = useState(false);
+function getInitialTheme(): Theme {
+  if (typeof window === "undefined") return "light";
+  try {
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+    const prefersDark =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
+    return prefersDark ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
 
-  useEffect(() => {
-    setMounted(true);
-    
-    // Check localStorage first
-    const savedTheme = localStorage.getItem(THEME_KEY) as Theme | null;
-    
-    if (savedTheme) {
-      setTheme(savedTheme);
-    } else {
-      // Detect system preference
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      setTheme(prefersDark ? "dark" : "light");
-    }
-
+function getInitialHighContrast(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
     const savedContrast = localStorage.getItem(HIGH_CONTRAST_KEY);
-    if (savedContrast !== null) {
-      setHighContrast(savedContrast === "true");
-    } else {
-      setHighContrast(window.matchMedia("(prefers-contrast: more)").matches);
-    }
-  }, []);
+    if (savedContrast !== null) return savedContrast === "true";
+    return (
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-contrast: more)").matches
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [highContrast, setHighContrast] = useState<boolean>(getInitialHighContrast);
 
   useEffect(() => {
-    if (!mounted) return;
-
-    // Apply theme to document
     document.documentElement.setAttribute("data-theme", theme);
-    
-    // Save to localStorage
-    localStorage.setItem(THEME_KEY, theme);
-  }, [theme, mounted]);
+    document.documentElement.style.setProperty("color-scheme", theme);
+  }, [theme]);
 
   useEffect(() => {
-    if (!mounted) return;
-
     document.documentElement.setAttribute("data-contrast", highContrast ? "high" : "normal");
-    localStorage.setItem(HIGH_CONTRAST_KEY, String(highContrast));
-  }, [highContrast, mounted]);
+  }, [highContrast]);
 
   // Listen for system theme changes
   useEffect(() => {
-    if (!mounted) return;
-
+    if (typeof window.matchMedia !== "function") return;
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     
     const handleChange = (e: MediaQueryListEvent) => {
@@ -82,19 +78,23 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     mediaQuery.addEventListener("change", handleChange);
     return () => mediaQuery.removeEventListener("change", handleChange);
-  }, [mounted]);
+  }, []);
 
   const toggleTheme = () => {
-    setTheme(prev => prev === "light" ? "dark" : "light");
+    setTheme((prev) => {
+      const next = prev === "light" ? "dark" : "light";
+      localStorage.setItem(THEME_KEY, next);
+      return next;
+    });
   };
 
   const toggleHighContrast = () => {
-    setHighContrast(prev => !prev);
+    setHighContrast((prev) => {
+      const next = !prev;
+      localStorage.setItem(HIGH_CONTRAST_KEY, String(next));
+      return next;
+    });
   };
-
-  if (!mounted) {
-    return null;
-  }
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, highContrast, toggleHighContrast }}>

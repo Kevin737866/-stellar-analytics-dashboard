@@ -49,6 +49,7 @@
     "from": "開始",
     "to": "終了",
     "exportData": "データをエクスポート",
+    "exportCsv": "CSVをエクスポート",
     "exporting": "エクスポート中",
     "pdfReport": "PDFレポート",
     "shareableImage": "共有用画像"
@@ -111,6 +112,8 @@
     "autoRefresh": "30秒ごとに自動更新",
     "updating": "更新中…",
     "refreshChart": "チャートを更新",
+    "metricSelector": "比較指標を選択",
+    "timeRangeSelector": "比較期間を選択",
     "metrics": {
       "transactionCount": "トランザクション",
       "operationCount": "オペレーション",
@@ -135,7 +138,11 @@
     "hoursAgo_plural": "{{count}}時間前",
     "daysAgo": "{{count}}日前",
     "daysAgo_plural": "{{count}}日前",
-    "lastUpdated": "最終更新"
+    "lastUpdated": "最終更新",
+    "indexerFreshness": "インデクサーの更新状況",
+    "ledgers": "レジャー",
+    "transactions": "トランザクション",
+    "noData": "データがまだありません"
   },
   "networkStatus": {
     "api": "API",

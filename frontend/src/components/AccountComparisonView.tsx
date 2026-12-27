@@ -195,7 +195,10 @@ export function AccountComparisonView({ onViewAccount }: AccountComparisonViewPr
                   borderRadius: '6px',
                   border: '1px solid var(--color-border)',
                   background: timeWindow === w ? 'var(--color-primary)' : 'var(--color-card-background)',
-                  color: timeWindow === w ? '#fff' : 'var(--color-text-primary)',
+                  color:
+                    timeWindow === w
+                      ? 'var(--color-on-primary)'
+                      : 'var(--color-text-primary)',
                   fontSize: '12px',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -241,7 +244,7 @@ export function AccountComparisonView({ onViewAccount }: AccountComparisonViewPr
             borderRadius: '8px',
             border: 'none',
             background: 'var(--color-primary)',
-            color: '#fff',
+            color: 'var(--color-on-primary)',
             fontSize: '13px',
             fontWeight: 600,
             cursor: 'pointer',
@@ -366,7 +369,7 @@ export function AccountComparisonView({ onViewAccount }: AccountComparisonViewPr
                           </strong>
                         </div>
                         <div style={{ height: '6px', borderRadius: '999px', background: 'var(--color-border)', overflow: 'hidden' }}>
-                          <div style={{ width: `${volumePct}%`, height: '100%', background: 'var(--color-success, #10b981)' }} />
+                          <div style={{ width: `${volumePct}%`, height: '100%', background: 'var(--color-success)' }} />
                         </div>
                       </div>
 
@@ -376,7 +379,7 @@ export function AccountComparisonView({ onViewAccount }: AccountComparisonViewPr
                           ${(parseFloat(m.totalBalanceUsd) || 0).toLocaleString(i18n.language, { maximumFractionDigits: 2 })}
                         </dd>
                         <dt style={{ color: 'var(--color-text-secondary)' }}>{t('accountComparison.status')}</dt>
-                        <dd style={{ margin: 0, fontWeight: 600, color: m.isActive ? 'var(--color-success, #10b981)' : 'var(--color-text-tertiary)' }}>
+                        <dd style={{ margin: 0, fontWeight: 600, color: m.isActive ? 'var(--color-success)' : 'var(--color-text-tertiary)' }}>
                           {m.isActive ? t('widgets.active') : t('widgets.inactive')}
                         </dd>
                         <dt style={{ color: 'var(--color-text-secondary)' }}>{t('accountComparison.trustlines')}</dt>

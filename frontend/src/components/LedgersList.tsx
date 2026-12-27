@@ -16,6 +16,7 @@ import { useLedgerAddedSubscription } from '../hooks/useLedgerAddedSubscription'
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TransientErrorNotice } from './TransientErrorNotice';
+import { ExportCsvButton } from './ExportCsvButton';
 
 interface LedgerEdge {
   cursor: string;
@@ -89,6 +90,14 @@ export function LedgersList() {
     return d.toLocaleString(i18n.language);
   };
 
+  const exportRows = ledgers.map((ledger) => ({
+    sequence: ledger.sequence,
+    successfulTransactionCount: ledger.successfulTransactionCount,
+    failedTransactionCount: ledger.failedTransactionCount,
+    operationCount: ledger.operationCount,
+    closedAt: ledger.closedAt,
+  }));
+
   if (loading && !data) {
     return (
       <section className="card" aria-busy="true">
@@ -130,9 +139,17 @@ export function LedgersList() {
         <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>
           {t('ledgers.title')}
         </h3>
-        <DataFreshnessIndicator
-          lastUpdated={freshnessData?.ledgersLastUpdated || null}
-        />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <DataFreshnessIndicator
+            lastUpdated={freshnessData?.ledgersLastUpdated || null}
+          />
+          <ExportCsvButton
+            data={exportRows}
+            filename="ledgers"
+            disabled={loading || ledgers.length === 0}
+            title={t('ledgers.title')}
+          />
+        </div>
       </div>
 
       {ledgers.length === 0 ? (

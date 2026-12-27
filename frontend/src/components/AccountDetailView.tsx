@@ -470,7 +470,7 @@ export function AccountDetailView({ accountId, onBack }: AccountDetailViewProps)
               borderRadius: '8px',
               border: 'none',
               background: 'var(--color-primary)',
-              color: '#ffffff',
+              color: 'var(--color-on-primary)',
               cursor: 'pointer',
               fontSize: '13px',
               fontWeight: 600,

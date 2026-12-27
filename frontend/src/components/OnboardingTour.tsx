@@ -275,7 +275,7 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
                 borderRadius: '8px',
                 border: 'none',
                 background: 'var(--color-primary)',
-                color: '#ffffff',
+                color: 'var(--color-on-primary)',
                 cursor: 'pointer',
                 fontSize: '12px',
                 fontWeight: 600,

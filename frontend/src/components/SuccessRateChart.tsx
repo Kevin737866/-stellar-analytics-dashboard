@@ -9,6 +9,7 @@ import { useQuery } from '@apollo/client';
 import { useTranslation } from 'react-i18next';
 import { NETWORK_METRICS_QUERY } from '../graphql/queries';
 import { formatChartTime } from '../utils/formatChartDate';
+import { ExportCsvButton } from './ExportCsvButton';
 
 interface MetricPoint {
   timestamp: string;
@@ -77,6 +78,7 @@ export function SuccessRateChart() {
           {error.message}
         </p>
         <button
+          type="button"
           onClick={() => refetch()}
           style={{
             background: 'var(--color-input-disabled)',
@@ -107,10 +109,30 @@ export function SuccessRateChart() {
 
   const avgSuccess = metrics.reduce((s, m) => s + m.successRate, 0) / metrics.length;
   const avgFailed = 100 - avgSuccess;
+  const exportRows = metrics.map((metric) => ({
+    timestamp: metric.timestamp,
+    successRate: metric.successRate,
+  }));
 
   return (
     <section className="card">
-      {heading}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px',
+          flexWrap: 'wrap',
+        }}
+      >
+        {heading}
+        <ExportCsvButton
+          data={exportRows}
+          filename="success-rate-metrics"
+          disabled={loading}
+          title={t('chart.successRateOverTime')}
+        />
+      </div>
 
       {/* Stacked success/fail ratio bars per data point */}
       <div

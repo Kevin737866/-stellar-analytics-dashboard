@@ -35,16 +35,46 @@ export function FreshnessIndicator({ lastUpdated, onRefresh, refreshing = false 
   };
 
   return (
-    <div className="flex items-center space-x-3 text-xs text-gray-500 bg-white px-3 py-1.5 rounded-md border shadow-sm">
-      <span className="flex items-center space-x-1.5">
-        <span className={`h-2 w-2 rounded-full ${refreshing ? 'bg-amber-500 animate-pulse' : 'bg-green-500'}`} />
+    <div
+      className="freshness-indicator"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '12px',
+        padding: '6px 12px',
+        borderRadius: '6px',
+        border: '1px solid var(--color-card-border)',
+        background: 'var(--color-card-background)',
+        color: 'var(--color-text-secondary)',
+        fontSize: '12px',
+      }}
+    >
+      <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <span
+          aria-hidden="true"
+          style={{
+            width: '8px',
+            height: '8px',
+            borderRadius: '50%',
+            background: refreshing ? 'var(--color-warning)' : 'var(--color-success)',
+          }}
+        />
         <span>Updated {formatRelativeTime(secondsAgo)}</span>
       </span>
       {onRefresh && (
         <button
+          type="button"
+          className="freshness-refresh-button"
           onClick={onRefresh}
           disabled={refreshing}
-          className="text-indigo-600 hover:text-indigo-800 font-medium disabled:opacity-50 transition-colors"
+          style={{
+            border: 'none',
+            background: 'transparent',
+            color: 'var(--color-primary)',
+            fontWeight: 600,
+            cursor: refreshing ? 'not-allowed' : 'pointer',
+            opacity: refreshing ? 0.5 : 1,
+          }}
           title="Refresh data now"
         >
           {refreshing ? 'Refreshing...' : 'Refresh'}

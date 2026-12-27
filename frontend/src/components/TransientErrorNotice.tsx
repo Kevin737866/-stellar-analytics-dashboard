@@ -112,7 +112,7 @@ export function TransientErrorNotice({
           title={`${t('app.retry')} (Alt+r)`}
           style={{
             background: 'var(--color-error)',
-            color: '#fff',
+            color: 'var(--color-on-primary)',
             border: 'none',
             borderRadius: '8px',
             padding: '8px 16px',

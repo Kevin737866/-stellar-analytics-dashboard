@@ -8,10 +8,10 @@ import { useQuery } from "@apollo/client";
 import { DATA_FRESHNESS_QUERY } from "../graphql/queries";
 
 export interface DataFreshness {
-  ledgersLastUpdated: string;
-  transactionsLastUpdated: string;
-  operationsLastUpdated: string;
-  dashboardLastUpdated: string;
+  ledgersLastUpdated: string | null;
+  transactionsLastUpdated: string | null;
+  operationsLastUpdated: string | null;
+  dashboardLastUpdated: string | null;
 }
 
 export interface UseDataFreshnessResult {
