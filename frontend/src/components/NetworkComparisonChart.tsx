@@ -47,6 +47,7 @@ function getMetricValue(point: MetricPoint, metric: MetricType): number {
     case 'transactionCount': return point.transactionCount;
     case 'operationCount': return point.operationCount;
     case 'averageFee': return point.averageFee;
+    case 'averageCloseTime': return point.averageCloseTime;
     case 'successRate': return point.successRate;
   }
 }
@@ -55,8 +56,8 @@ export function NetworkComparisonChart() {
   const { t, i18n } = useTranslation();
   const [selectedMetric, setSelectedMetric] = useState<MetricType>('transactionCount');
   const [timeRange, setTimeRange] = useState<TimeRange>('24h');
-  const [mainnetMetrics, setMainnetMetrics] = useState<HorizonMetricPoint[]>([]);
-  const [testnetMetrics, setTestnetMetrics] = useState<HorizonMetricPoint[]>([]);
+  const [mainnetMetrics, setMainnetMetrics] = useState<MetricPoint[]>([]);
+  const [testnetMetrics, setTestnetMetrics] = useState<MetricPoint[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
@@ -78,8 +79,8 @@ export function NetworkComparisonChart() {
       try {
         // Issue #438 – real Horizon data for both networks (no simulated testnet series).
         const [mainnet, testnet] = await Promise.all([
-          fetchHorizonNetworkMetrics('mainnet', range),
-          fetchHorizonNetworkMetrics('testnet', range),
+          fetchHorizonNetworkMetrics('mainnet', range, { signal: controller.signal }),
+          fetchHorizonNetworkMetrics('testnet', range, { signal: controller.signal }),
         ]);
         if (cancelled) return;
         setMainnetMetrics(mainnet);
@@ -102,7 +103,8 @@ export function NetworkComparisonChart() {
 
   const refetch = () => setRefreshTick((n) => n + 1);
 
-  const currentMetrics = mainnetMetrics;
+  const hasData = mainnetMetrics.length > 0 || testnetMetrics.length > 0;
+  const currentMetrics = mainnetMetrics.length > 0 ? mainnetMetrics : testnetMetrics;
 
   const networks: NetworkData[] = [
     { network: 'mainnet', metrics: mainnetMetrics },
@@ -113,7 +115,7 @@ export function NetworkComparisonChart() {
   );
 
   // ── Loading ────────────────────────────────────────────────────────────────
-  if (loading && currentMetrics.length === 0) {
+  if (loading && !hasData) {
     return (
       <section className="card" aria-busy="true" aria-label="Loading network comparison chart">
         <h3
@@ -134,7 +136,7 @@ export function NetworkComparisonChart() {
   }
 
   // ── Error ──────────────────────────────────────────────────────────────────
-  if (error && currentMetrics.length === 0) {
+  if (error && !hasData) {
     return (
       <section className="card" role="alert">
         <h3
@@ -172,7 +174,7 @@ export function NetworkComparisonChart() {
   }
 
   // ── Empty ──────────────────────────────────────────────────────────────────
-  if (currentMetrics.length === 0) {
+  if (!hasData) {
     return (
       <section className="card">
         <h3
@@ -248,6 +250,7 @@ export function NetworkComparisonChart() {
             <option value="transactionCount">{t(chartMetricLabelKey('transactionCount'))}</option>
             <option value="operationCount">{t(chartMetricLabelKey('operationCount'))}</option>
             <option value="averageFee">{t(chartMetricLabelKey('averageFee'))}</option>
+            <option value="averageCloseTime">{t(chartMetricLabelKey('averageCloseTime'))}</option>
             <option value="successRate">{t(chartMetricLabelKey('successRate'))}</option>
           </select>
 
